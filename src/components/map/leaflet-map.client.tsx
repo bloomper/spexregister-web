@@ -1,10 +1,10 @@
 "use client";
 
 import "leaflet/dist/leaflet.css";
-import "leaflet.markercluster/dist/MarkerCluster.css";
 import "leaflet.markercluster/dist/MarkerCluster.Default.css";
 import { useEffect, useRef, useState } from "react";
 import L from "leaflet";
+import type { MarkerClusterGroup } from "leaflet.markercluster";
 import type { SpexareLocation } from "@/lib/map/map.server";
 import { spexareLabel } from "@/components/map/spexare-label";
 
@@ -39,7 +39,7 @@ function tooltipFor(location: SpexareLocation): HTMLElement {
  */
 export default function LeafletMap({ locations, onOpen, attribution }: LeafletMapProps) {
   const containerRef = useRef<HTMLDivElement>(null);
-  const clusterRef = useRef<L.MarkerClusterGroup | null>(null);
+  const clusterRef = useRef<MarkerClusterGroup | null>(null);
   const mapRef = useRef<L.Map | null>(null);
   const fittedRef = useRef(false);
   const onOpenRef = useRef(onOpen);
@@ -62,14 +62,15 @@ export default function LeafletMap({ locations, onOpen, attribution }: LeafletMa
     }).addTo(map);
     mapRef.current = map;
 
-    (window as unknown as { L: typeof L }).L = L;
-    import("leaflet.markercluster").then(() => {
+    import("leaflet.markercluster").then(({ MarkerClusterGroup }) => {
       if (cancelled) {
         return;
       }
-      const cluster = L.markerClusterGroup({ chunkedLoading: true, showCoverageOnHover: false });
+      const cluster = new MarkerClusterGroup({ chunkedLoading: true, showCoverageOnHover: false });
 
-      map.addLayer(cluster);
+      // leaflet.markercluster 2 ships types written against Leaflet 2; under Leaflet 1.9 and @types/leaflet they do
+      // not line up, although the plugin supports 1.9 at runtime. Drop the cast once Leaflet 2 is stable.
+      map.addLayer(cluster as unknown as L.Layer);
       clusterRef.current = cluster;
       setReady(true);
     });
