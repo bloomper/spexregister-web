@@ -21,7 +21,6 @@ const leaflet = vi.hoisted(() => {
     map: vi.fn(() => map),
     tileLayer: vi.fn(() => ({ addTo: vi.fn() })),
     divIcon: vi.fn(() => "icon"),
-    markerClusterGroup: vi.fn(() => cluster),
     marker: vi.fn((latLng: [number, number], options: Record<string, unknown>) => {
       const entry: (typeof markers)[number] = { latLng, options };
       markers.push(entry);
@@ -38,13 +37,16 @@ const leaflet = vi.hoisted(() => {
       return marker;
     }),
   };
-  return { L, map, cluster, markers, handlers };
+  // A regular function, so `new MarkerClusterGroup()` returns the cluster mock.
+  const MarkerClusterGroup = vi.fn(function () {
+    return cluster;
+  });
+  return { L, map, cluster, markers, handlers, MarkerClusterGroup };
 });
 
 vi.mock("leaflet", () => ({ default: leaflet.L }));
-vi.mock("leaflet.markercluster", () => ({}));
+vi.mock("leaflet.markercluster", () => ({ MarkerClusterGroup: leaflet.MarkerClusterGroup }));
 vi.mock("leaflet/dist/leaflet.css", () => ({}));
-vi.mock("leaflet.markercluster/dist/MarkerCluster.css", () => ({}));
 vi.mock("leaflet.markercluster/dist/MarkerCluster.Default.css", () => ({}));
 
 import LeafletMap from "@/components/map/leaflet-map.client";
