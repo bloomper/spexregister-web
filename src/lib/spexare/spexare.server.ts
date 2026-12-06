@@ -344,14 +344,30 @@ export async function removePartner(spexareId: string) {
   return runMutationField(RemovePartnerMutation, { spexareId }, "spexarePartnerRemove");
 }
 
+/** Image types by extension, for files the browser gave no type: HEIC/HEIF above all, outside Apple's browsers. */
+const IMAGE_TYPES_BY_EXTENSION: Record<string, string> = {
+  png: "image/png",
+  jpg: "image/jpeg",
+  jpeg: "image/jpeg",
+  webp: "image/webp",
+  gif: "image/gif",
+  tif: "image/tiff",
+  tiff: "image/tiff",
+  heic: "image/heic",
+  heif: "image/heif",
+  svg: "image/svg+xml",
+};
+
 /**
- * Replaces the spexare's image through the REST API.
+ * Replaces the spexare's image through the REST API. The server reads the type from the content, stores TIFF as PNG
+ * and HEIC/HEIF as JPEG, and refuses an SVG with script or external references.
  */
 export async function uploadImage(id: string, file: File) {
   const arrayBuffer = await file.arrayBuffer();
+  const extension = file.name.split(".").pop()?.toLowerCase() ?? "";
   const response = await axios.put(`${process.env.API_REST_BASE_URL}/api/spexare/${id}/image`, arrayBuffer, {
     headers: {
-      "Content-Type": file.type,
+      "Content-Type": file.type || IMAGE_TYPES_BY_EXTENSION[extension] || "application/octet-stream",
     },
   });
   return response.data;

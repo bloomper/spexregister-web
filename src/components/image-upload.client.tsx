@@ -10,6 +10,13 @@ import { type FileRejection, useDropzone } from "react-dropzone";
 import { getProxiedImageUrl } from "@/utils/utils";
 import Image from "next/image";
 
+/** Images browsers other than Safari cannot show; the server stores them as PNG or JPEG. */
+const NOT_SHOWN = /\.(tiff?|heic|heif)$/i;
+
+function shownByBrowsers(file: File): boolean {
+  return !["image/tiff", "image/heic", "image/heif"].includes(file.type) && !NOT_SHOWN.test(file.name);
+}
+
 interface ImageUploadProps {
   initialImageUrl?: string | null;
   onUpload?: (formData: FormData) => Promise<unknown>;
@@ -29,6 +36,8 @@ export function ImageUpload({ initialImageUrl, onUpload, onDelete, onFileSelect,
   const [preview, setPreview] = useState<string | null>(() => {
     return getProxiedImageUrl(initialImageUrl, Date.now().toString());
   });
+  // A TIFF or HEIC picked here cannot be previewed in most browsers: its name is shown instead
+  const [pickedName, setPickedName] = useState<string | null>(null);
 
   useEffect(() => {
     if (!preview?.startsWith("blob:")) {
@@ -54,7 +63,13 @@ export function ImageUpload({ initialImageUrl, onUpload, onDelete, onFileSelect,
         return;
       }
 
-      setPreview(URL.createObjectURL(file));
+      if (shownByBrowsers(file)) {
+        setPickedName(null);
+        setPreview(URL.createObjectURL(file));
+      } else {
+        setPreview(null);
+        setPickedName(file.name);
+      }
 
       if (onUpload) {
         const formData = new FormData();
@@ -83,6 +98,7 @@ export function ImageUpload({ initialImageUrl, onUpload, onDelete, onFileSelect,
         try {
           await onDelete();
           setPreview(null);
+          setPickedName(null);
           toast.success(t("Common.deleteSuccess"));
         } catch (error) {
           void error;
@@ -91,6 +107,7 @@ export function ImageUpload({ initialImageUrl, onUpload, onDelete, onFileSelect,
       });
     } else {
       setPreview(null);
+      setPickedName(null);
       onFileSelect?.(null);
       onFileDelete?.();
     }
@@ -103,6 +120,9 @@ export function ImageUpload({ initialImageUrl, onUpload, onDelete, onFileSelect,
       "image/jpeg": [".jpg", ".jpeg"],
       "image/webp": [".webp"],
       "image/gif": [".gif"],
+      "image/tiff": [".tif", ".tiff"],
+      "image/heic": [".heic"],
+      "image/heif": [".heif"],
       "image/svg+xml": [".svg"],
     },
     maxSize: 15 * 1024 * 1024,
@@ -119,18 +139,25 @@ export function ImageUpload({ initialImageUrl, onUpload, onDelete, onFileSelect,
         } ${isPending ? "cursor-not-allowed opacity-50" : "cursor-pointer"}`}
       >
         <input {...getInputProps()} />
-        {preview ? (
+        {preview || pickedName ? (
           <div
             className="relative flex aspect-video w-full items-center justify-center"
             onClick={(e) => e.stopPropagation()}
           >
-            <Image
-              src={preview}
-              alt="Preview"
-              fill
-              unoptimized
-              className="rounded object-contain"
-            />
+            {preview ? (
+              <Image
+                src={preview}
+                alt="Preview"
+                fill
+                unoptimized
+                className="rounded object-contain"
+              />
+            ) : (
+              <p className="text-muted-foreground flex items-center gap-2 text-sm break-all">
+                <ImagePlus className="h-5 w-5 shrink-0" />
+                {pickedName}
+              </p>
+            )}
             <Button
               type="button"
               variant="destructive"

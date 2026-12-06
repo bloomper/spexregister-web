@@ -158,6 +158,21 @@ describe("spexare image upload/delete (REST)", () => {
     vi.unstubAllEnvs();
   });
 
+  it.each([
+    ["IMG_0001.HEIC", "image/heic"],
+    ["photo.heif", "image/heif"],
+    ["scan.tif", "image/tiff"],
+  ])("uploadImage gives %s, which the browser gave no type, its type by extension", async (name, type) => {
+    vi.stubEnv("API_REST_BASE_URL", "https://api.test");
+    axiosPut.mockResolvedValue({ data: {} });
+
+    await uploadImage("s1", new File(["x"], name, { type: "" }));
+    expect(axiosPut).toHaveBeenLastCalledWith("https://api.test/api/spexare/s1/image", expect.anything(), {
+      headers: { "Content-Type": type },
+    });
+    vi.unstubAllEnvs();
+  });
+
   it("deleteImage DELETEs the image endpoint and reports success", async () => {
     vi.stubEnv("API_REST_BASE_URL", "https://api.test");
     axiosDelete.mockResolvedValue({});
