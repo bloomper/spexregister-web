@@ -25,7 +25,6 @@ vi.mock("@/lib/task", () => ({ getAll: async () => ["task"] }));
 vi.mock("@/lib/task/category", () => ({ getAll: async () => ["taskCategory"] }));
 vi.mock("@/lib/spex", () => ({ getAll: async () => ["spex"] }));
 vi.mock("@/lib/spex/category", () => ({ getAll: async () => ["spexCategory"] }));
-vi.mock("@/lib/user", () => ({ getAuthorities: async () => ["authority"], getStates: async () => ["state"] }));
 
 const empty = {
   types: [],
@@ -35,8 +34,6 @@ const empty = {
   taskCategories: [],
   spex: [],
   spexCategories: [],
-  authorities: [],
-  states: [],
 };
 
 beforeEach(() => {
@@ -62,19 +59,8 @@ describe("getEditQueueOptions", () => {
     });
   });
 
-  it.each([["user", Policies.user.requireUpdate, { authorities: ["authority"], states: ["state"] }]] as const)(
-    "loads only what the %s form needs, under its own policy",
-    async (entityType, policy, expected) => {
-      const options = await getEditQueueOptions(entityType);
-
-      expect(withPolicyAction).toHaveBeenCalledWith(policy, expect.any(Function));
-      expect(options).toEqual({ ...empty, ...expected });
-      expect(getTypes).not.toHaveBeenCalled();
-    }
-  );
-
-  it("returns empty options for an entity without any", async () => {
-    const options = await getEditQueueOptions("tag");
+  it("returns empty options for an entity without any, such as a user, whose form only links a spexare", async () => {
+    const options = await getEditQueueOptions("user");
 
     expect(options).toEqual(empty);
     expect(withPolicyAction).not.toHaveBeenCalled();

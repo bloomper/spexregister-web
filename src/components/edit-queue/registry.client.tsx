@@ -89,15 +89,13 @@ export const editQueueRegistry: Record<EntityType, RegistryEntry> = {
     ),
   },
   user: {
-    needsOptions: true,
+    needsOptions: false,
     formId: EDIT_QUEUE_FORM_ID,
     getById: (id) => getUserAction(id),
     labelOf: (i) => (i as User).email ?? "",
-    Form: ({ item, options, onSuccess, onError }) => (
+    Form: ({ item, onSuccess, onError }) => (
       <UserForm
         item={item as User}
-        authorities={options.authorities}
-        states={options.states}
         onSuccess={onSuccess}
         onError={onError}
         embedded

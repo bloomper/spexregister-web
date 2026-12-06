@@ -113,7 +113,7 @@ export function PartnerSection({
                 alt={`${partner.firstName} ${partner.lastName}`}
                 fill
                 unoptimized
-                className="object-cover"
+                className="object-cover object-[50%_20%]"
               />
             ) : (
               <div className="flex h-full items-center justify-center">

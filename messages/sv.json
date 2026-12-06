@@ -122,7 +122,6 @@
     "total": "Spexare totalt",
     "complete": "Utan den vanligaste luckan",
     "completeHint": "Högst så många poster är helt kompletta",
-    "usersByState": "Användare per status",
     "usersWithoutSpexare": "Användare utan spexare",
     "spexareWithoutUser": "Spexare utan användare",
     "revisionsByMonth": "Ändringar per månad",
@@ -231,7 +230,6 @@
       "TASK": "Funktion",
       "TASK_CATEGORY": "Funktionskategori",
       "USER": "Användare",
-      "STATE": "Tillstånd",
       "TYPE": "Typ",
       "PERMISSION_GRANT": "Behörighet"
     },
@@ -796,19 +794,18 @@
   },
   "User": {
     "authorities": "Rättigheter",
-    "createHeading": "Skapa användare",
     "editHeading": "Ändra användare",
     "email": "E-postadress",
     "externalId": "Externt ID",
     "filterPlaceholder": "Filtrera på externt ID...",
     "heading": "Användare",
     "invalidEmailAddress": "Ogiltig e-postadress",
+    "managedInMedlemskap": "Kontot och dess rättigheter hanteras i Medlemskap. Här kopplas användaren till sin spexare.",
     "spexare": "Spexare?",
     "spexareHeading": "Spexare",
     "spexareSearchPlaceholder": "Sök efter spexare att koppla...",
     "spexareAutoLink": "Koppla automatiskt via e-post",
-    "spexareAutoLinkDescription": "Saknar användaren spexare kopplas den till den enda spexare som har samma verifierade e-postadress. Stängs av när en koppling tas bort för hand.",
-    "state": "Status"
+    "spexareAutoLinkDescription": "Saknar användaren spexare kopplas den till den enda spexare som har samma verifierade e-postadress. Stängs av när en koppling tas bort för hand."
   },
   "Medlemskap": {
     "lifetimeFrom": "Livstid från {year}",

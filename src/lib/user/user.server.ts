@@ -1,6 +1,6 @@
 import "server-only";
 
-import { AuditedType, Authority, SortDirection, State, User, UserCreate, UserEdge, UserUpdate } from "@/gql/schema";
+import { AuditedType, Authority, SortDirection, User, UserEdge } from "@/gql/schema";
 import { graphql } from "@/gql";
 import { createResourceClient, runMutationField, runQuery } from "@/lib/graphql.server";
 
@@ -10,10 +10,6 @@ export const UserSummary = graphql(`
         externalId
         email
         authorities {
-            id
-            label
-        }
-        state {
             id
             label
         }
@@ -30,7 +26,6 @@ export const UserSummary = graphql(`
 export const UserFull = graphql(`
     fragment UserFull on User {
         ...UserSummary
-        temporaryPassword
         createdAt
         createdBy
         lastModifiedAt
@@ -64,38 +59,18 @@ const UserGetQuery = graphql(`
     }
 `);
 
-const UserCreateMutation = graphql(`
-    mutation UserCreate($input: UserCreate!) {
-        userCreate(input: $input) { ...UserFull }
-    }
-`);
-
-const UserUpdateMutation = graphql(`
-    mutation UserUpdate($input: UserUpdate!) {
-        userUpdate(input: $input) { ...UserFull }
-    }
-`);
-
-const UserDeleteMutation = graphql(`
-    mutation UserDelete($id: ID!) {
-        userDelete(id: $id)
-    }
-`);
-
 const UserExportQuery = graphql(`
     query UserExport($ids: [ID], $filter: String, $type: ImpexType!) {
         userExport(ids: $ids, filter: $filter, type: $type) { id }
     }
 `);
 
-const client = createResourceClient<User, UserEdge, UserCreate, UserUpdate>({
+// Read-only apart from the spexare link: accounts, their roles and state are managed in Medlemskap.
+const client = createResourceClient<User, UserEdge, never, never>({
   singular: "user",
   pagedSummaryQuery: UserPagedSummary,
   pagedFullQuery: UserPagedFull,
   getQuery: UserGetQuery,
-  createMutation: UserCreateMutation,
-  updateMutation: UserUpdateMutation,
-  deleteMutation: UserDeleteMutation,
   exportQuery: UserExportQuery,
   auditedType: AuditedType.User,
   cacheTag: "user",
@@ -105,25 +80,7 @@ const client = createResourceClient<User, UserEdge, UserCreate, UserUpdate>({
   defaultFilter: "",
 });
 
-export const { getPaged, get, create, update, del, exp, imp, revisions } = client;
-
-const AuthoritiesAddMutation = graphql(`
-    mutation UserAuthoritiesAdd($userId: ID!, $ids: [ID]!) {
-        userAuthoritiesAdd(userId: $userId, ids: $ids)
-    }
-`);
-
-const AuthoritiesRemoveMutation = graphql(`
-    mutation UserAuthoritiesRemove($userId: ID!, $ids: [ID]!) {
-        userAuthoritiesRemove(userId: $userId, ids: $ids)
-    }
-`);
-
-const StateSetMutation = graphql(`
-    mutation UserStateSet($userId: ID!, $id: ID!) {
-        userStateSet(userId: $userId, id: $id)
-    }
-`);
+export const { getPaged, get, exp, revisions } = client;
 
 const SpexareAddMutation = graphql(`
     mutation UserSpexareAdd($userId: ID!, $id: ID!) {
@@ -158,15 +115,6 @@ const AuthoritiesQuery = graphql(`
     }
 `);
 
-const StatesQuery = graphql(`
-    query States {
-        states {
-            id
-            label
-        }
-    }
-`);
-
 /**
  * Users to pick from, found by the email, username or name of their account or by the name of their spexare.
  */
@@ -181,35 +129,6 @@ export async function search(query: string, first = 20): Promise<User[]> {
 export async function getAuthorities(): Promise<Authority[]> {
   const data = await runQuery(AuthoritiesQuery, {});
   return (data?.authorities ?? []) as Authority[];
-}
-
-/**
- * Gives the user's Keycloak account the roles it lacks.
- */
-export async function addAuthorities(userId: string, ids: string[]) {
-  return runMutationField(AuthoritiesAddMutation, { userId, ids }, "userAuthoritiesAdd");
-}
-
-/**
- * Takes the roles from the user's Keycloak account.
- */
-export async function removeAuthorities(userId: string, ids: string[]) {
-  return runMutationField(AuthoritiesRemoveMutation, { userId, ids }, "userAuthoritiesRemove");
-}
-
-/**
- * The user states, labelled in the user's language.
- */
-export async function getStates(): Promise<State[]> {
-  const data = await runQuery(StatesQuery, {});
-  return (data?.states ?? []) as State[];
-}
-
-/**
- * Moves the user to the state, enabling or disabling the Keycloak account to match.
- */
-export async function setState(userId: string, id: string) {
-  return runMutationField(StateSetMutation, { userId, id }, "userStateSet");
 }
 
 /**

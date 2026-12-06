@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Bar, BarChart, CartesianGrid, Cell, LabelList, XAxis, YAxis } from "recharts";
+import { Bar, BarChart, CartesianGrid, LabelList, XAxis, YAxis } from "recharts";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Bucket } from "@/gql/schema";
@@ -46,14 +46,16 @@ export function AnalyticsBarChart({
     href: bucketHref(bucket),
   }));
 
-  const open = React.useCallback(
-    (href: string | null) => {
-      if (href) {
-        router.push(href);
-      }
-    },
-    [router]
-  );
+  // The whole category band is the click target, not just the bar: a bar for a small count is a sliver
+  // that is near impossible to hit. Recharts reports the band under the pointer as the active index.
+  const [hovered, setHovered] = React.useState<number | null>(null);
+  const rowAt = (index: unknown) => (index == null ? undefined : data[Number(index)]);
+  const open = (index: unknown) => {
+    const href = rowAt(index)?.href;
+    if (href) {
+      router.push(href);
+    }
+  };
 
   const config = { count: { label: t("count"), color: "var(--chart-3)" } };
   const isRanked = orientation === "horizontal";
@@ -79,6 +81,10 @@ export function AnalyticsBarChart({
               layout={isRanked ? "vertical" : "horizontal"}
               margin={isRanked ? { top: 0, right: 48, bottom: 0, left: 0 } : { top: 8, right: 8, bottom: 0, left: 0 }}
               barCategoryGap={isRanked ? 4 : 2}
+              onClick={(state) => open(state.activeIndex)}
+              onMouseMove={(state) => setHovered(state.activeIndex == null ? null : Number(state.activeIndex))}
+              onMouseLeave={() => setHovered(null)}
+              style={{ cursor: rowAt(hovered)?.href ? "pointer" : undefined }}
             >
               <CartesianGrid
                 horizontal={!isRanked}
@@ -138,13 +144,6 @@ export function AnalyticsBarChart({
                     className="fill-muted-foreground text-xs tabular-nums"
                   />
                 )}
-                {data.map((row) => (
-                  <Cell
-                    key={row.key}
-                    cursor={row.href ? "pointer" : undefined}
-                    onClick={() => open(row.href)}
-                  />
-                ))}
               </Bar>
             </BarChart>
           </ChartContainer>

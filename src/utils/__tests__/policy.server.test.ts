@@ -24,10 +24,11 @@ describe("Policies role matrix", () => {
     }
   });
 
-  it("user: admin controls everything", async () => {
+  it("user: admin only, and no create or delete since accounts are managed in Medlemskap", async () => {
     expect(await rolesFor(Policies.user.requireRead)).toEqual(["ADMIN"]);
     requireAnyRole.mockClear();
-    expect(await rolesFor(Policies.user.requireDelete)).toEqual(["ADMIN"]);
+    expect(await rolesFor(Policies.user.requireUpdate)).toEqual(["ADMIN"]);
+    expect(Object.keys(Policies.user)).toEqual(["requireRead", "requireUpdate", "requireExport"]);
   });
 
   it("news: read for all, mutations for editor/admin", async () => {

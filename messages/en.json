@@ -122,7 +122,6 @@
     "total": "Spexare in total",
     "complete": "Without the most common gap",
     "completeHint": "At most this many records are fully complete",
-    "usersByState": "Users by state",
     "usersWithoutSpexare": "Users without a spexare",
     "spexareWithoutUser": "Spexare without a user",
     "revisionsByMonth": "Changes per month",
@@ -231,7 +230,6 @@
       "TASK": "Task",
       "TASK_CATEGORY": "Task category",
       "USER": "User",
-      "STATE": "State",
       "TYPE": "Type",
       "PERMISSION_GRANT": "Permission grant"
     },
@@ -796,19 +794,18 @@
   },
   "User": {
     "authorities": "Authorities",
-    "createHeading": "Create user",
     "editHeading": "Edit user",
     "email": "Email address",
     "externalId": "External ID",
     "filterPlaceholder": "Filter by external ID...",
     "heading": "Users",
     "invalidEmailAddress": "Invalid email address",
+    "managedInMedlemskap": "The account and its roles are managed in Medlemskap. Here the user is linked to their spexare.",
     "spexare": "Spexare?",
     "spexareHeading": "Spexare",
     "spexareSearchPlaceholder": "Search for a spexare to link...",
     "spexareAutoLink": "Link automatically by email",
-    "spexareAutoLinkDescription": "Without a spexare, the user is linked to the only spexare with the same verified email address. Turned off when a link is removed by hand.",
-    "state": "State"
+    "spexareAutoLinkDescription": "Without a spexare, the user is linked to the only spexare with the same verified email address. Turned off when a link is removed by hand."
   },
   "Medlemskap": {
     "lifetimeFrom": "For life from {year}",

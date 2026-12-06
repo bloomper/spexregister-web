@@ -18,7 +18,6 @@ const NAMESPACES: Record<AuditedType, string> = {
   [AuditedType.Task]: "Task",
   [AuditedType.TaskCategory]: "Task.Category",
   [AuditedType.User]: "User",
-  [AuditedType.State]: "User",
   [AuditedType.Type]: "Audit.fields",
   [AuditedType.PermissionGrant]: "PermissionGrant",
 };
