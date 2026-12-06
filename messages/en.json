@@ -272,7 +272,7 @@
     "fileTooLarge": "File too large. Maximum file size is 15MB.",
     "general": "General",
     "history": "History",
-    "imageUploadHint": "PNG, JPEG, WebP, GIF or SVG (max. 15MB)",
+    "imageUploadHint": "PNG, JPEG, WebP, GIF, TIFF, HEIC or SVG (max. 15MB)",
     "insufficientPermissions": "Insufficient permissions",
     "loadMore": "Load more",
     "lastModifiedAt": "Last modified at",
