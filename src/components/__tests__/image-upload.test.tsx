@@ -86,6 +86,48 @@ describe("ImageUpload", () => {
     await waitFor(() => expect(toast.error).toHaveBeenCalledTimes(2));
   });
 
+  it.each([
+    ["photo.webp", "image/webp"],
+    ["animation.gif", "image/gif"],
+  ])("accepts %s", async (name, type) => {
+    const onFileSelect = vi.fn();
+    render(<ImageUpload onFileSelect={onFileSelect} />);
+    await screen.findByText("Common.clickToUpload", { exact: false });
+
+    const file = new File(["x"], name, { type });
+
+    await pick(file);
+    await waitFor(() => expect(onFileSelect).toHaveBeenCalledWith(file));
+    expect(toast.error).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["scan.tiff", "image/tiff"],
+    ["IMG_0001.HEIC", "image/heic"],
+    ["IMG_0002.heif", ""],
+    ["logo.svg", "image/svg+xml"],
+  ])("accepts %s", async (name, type) => {
+    const onFileSelect = vi.fn();
+    render(<ImageUpload onFileSelect={onFileSelect} />);
+    await screen.findByText("Common.clickToUpload", { exact: false });
+
+    const file = new File(["x"], name, { type });
+
+    await pick(file);
+    await waitFor(() => expect(onFileSelect).toHaveBeenCalledWith(file));
+    expect(toast.error).not.toHaveBeenCalled();
+  });
+
+  it("shows the name of a TIFF or HEIC, which browsers cannot preview", async () => {
+    render(<ImageUpload onFileSelect={vi.fn()} />);
+    await screen.findByText("Common.clickToUpload", { exact: false });
+
+    await pick(new File(["x"], "IMG_0001.HEIC", { type: "image/heic" }));
+    expect(await screen.findByText("IMG_0001.HEIC")).toBeInTheDocument();
+    expect(screen.queryByAltText("Preview")).not.toBeInTheDocument();
+    expect(URL.createObjectURL).not.toHaveBeenCalled();
+  });
+
   it("refuses a file of the wrong type", async () => {
     render(<ImageUpload onFileSelect={vi.fn()} />);
     await screen.findByText("Common.clickToUpload", { exact: false });

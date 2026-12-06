@@ -1,21 +1,18 @@
 "use client";
 
-import { Check, CheckCircle2, Circle, Copy, Plus, X } from "lucide-react";
+import { Check, CheckCircle2, Circle, Copy, X } from "lucide-react";
 import { Button } from "@bloomper/fgv-web-ui/ui/button";
-import { Authority, State, User } from "@/gql/schema";
+import { User } from "@/gql/schema";
 import { useTranslations } from "next-intl";
 import { DataTable } from "@/components/data-table.client";
 import { UserForm } from "@/components/user";
 import { useEffect, useRef, useState } from "react";
 import {
-  bulkDeleteAction,
-  deleteAction,
   exportAction,
   getAction,
   getPageAction,
   getRestorePreviewAction,
   getRevisionsAction,
-  importAction,
   restoreRevisionAction,
 } from "@/app/(app)/users/actions.server";
 import { Sheet } from "@bloomper/fgv-web-ui/ui/sheet";
@@ -23,7 +20,6 @@ import { CursorPage } from "@/types/pagination";
 import { useRouter } from "next/navigation";
 import { DataTableSkeleton } from "@/components/data-table-skeleton";
 import { Input } from "@bloomper/fgv-web-ui/ui/input";
-import Link from "next/link";
 import {
   Dialog,
   DialogContent,
@@ -32,9 +28,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@bloomper/fgv-web-ui/ui/dialog";
-import { useDataTableActions } from "@/hooks/use-data-table-actions.client";
 import { useDeepLinkItem } from "@/hooks/use-deep-link-item.client";
-import { DataTableDeleteDialogs } from "@/components/data-table-delete-dialogs.client";
 import { AuditInfo } from "@/components/data-table-audit-info.client";
 import { columnHelper } from "@/components/data-table-columns.client";
 import type { DataTableColumnDef } from "@/components/data-table-features";
@@ -42,7 +36,6 @@ import { Translated } from "@/components/translated.client";
 import { Badge } from "@bloomper/fgv-web-ui/ui/badge";
 import { AuditTrail } from "@/components/data-audit-trail.client";
 import { ExportButton } from "@/components/impex/export-button.client";
-import { ImportButton } from "@/components/impex/import-button.client";
 import { useIsClient } from "@bloomper/fgv-web-ui/hooks/use-is-client";
 import { AddSelectedToQueueButton, useEditQueue } from "@/components/edit-queue";
 import { textFilter } from "@/utils/filter";
@@ -62,13 +55,6 @@ export const columns: DataTableColumnDef<User>[] = [
     cell: ({ row }) => (
       <div className="max-w-50 cursor-default truncate font-medium sm:max-w-75">{row.original.email}</div>
     ),
-  },
-  {
-    id: "state",
-    accessorKey: "state.label",
-    header: () => <Translated id="User.state" />,
-    cell: ({ row }) => row.original.state?.label && <Badge variant="outline">{row.original.state.label}</Badge>,
-    meta: { className: "hidden md:table-cell" },
   },
   {
     id: "authorities",
@@ -108,15 +94,7 @@ export const columns: DataTableColumnDef<User>[] = [
   columnHelper.actions<User>(),
 ];
 
-export function UserTable({
-  initialData,
-  authorities = [],
-  states = [],
-}: {
-  authorities: Authority[];
-  states: State[];
-  initialData: CursorPage<User>;
-}) {
+export function UserTable({ initialData }: { initialData: CursorPage<User> }) {
   const t = useTranslations();
   const router = useRouter();
   const isClient = useIsClient();
@@ -125,23 +103,9 @@ export function UserTable({
   const [filterQuery, setFilterQuery] = useState("");
   const setFilterQueryRef = useRef<((filter: string) => void) | null>(null);
 
-  const {
-    viewItem,
-    setViewItem,
-    editItem,
-    setEditItem,
-    deleteItem,
-    setDeleteItem,
-    selectedRows,
-    setSelectedRows,
-    isBulkDeleting,
-    setIsBulkDeleting,
-    isPending,
-    handleDelete,
-    handleBulkDelete,
-  } = useDataTableActions<User>(deleteAction, bulkDeleteAction, () => {
-    setFilterQuery("");
-  });
+  const [viewItem, setViewItem] = useState<User | null>(null);
+  const [editItem, setEditItem] = useState<User | null>(null);
+  const [selectedRows, setSelectedRows] = useState<User[]>([]);
 
   useDeepLinkItem(getAction, setViewItem);
 
@@ -199,7 +163,6 @@ export function UserTable({
         onFetch={(args) => getPageAction({ ...args, full: true })}
         meta={{
           setEditItem,
-          setDeleteItem,
           addToQueue: (item) => enqueue("user", item),
           setFilter: (handler) => {
             setFilterQueryRef.current = handler;
@@ -229,16 +192,6 @@ export function UserTable({
                 </Button>
               )}
 
-              {selectedRows.length > 0 && (
-                <Button
-                  variant="destructive"
-                  size="sm"
-                  className="h-8"
-                  onClick={() => setIsBulkDeleting(true)}
-                >
-                  {t("Common.delete")} ({selectedRows.length})
-                </Button>
-              )}
 
               <AddSelectedToQueueButton
                 entityType="user"
@@ -254,19 +207,8 @@ export function UserTable({
                 requiresReportType={false}
               />
 
-              <ImportButton importAction={importAction} />
             </div>
           </div>
-
-          <Button
-            size="sm"
-            className="h-8 w-full lg:w-auto"
-            nativeButton={false}
-            render={<Link href="/users/create" />}
-          >
-            <Plus className="mr-2 h-4 w-4" />
-            {t("User.createHeading")}
-          </Button>
         </div>
       </DataTable>
 
@@ -276,17 +218,7 @@ export function UserTable({
       >
         <DialogContent className="sm:max-w-2xl">
           <DialogHeader>
-            <div className="flex items-center justify-between gap-4 pr-6">
-              <DialogTitle className="truncate text-xl">{viewItem?.email}</DialogTitle>
-              {viewItem && (
-                <Badge
-                  variant="outline"
-                  className="h-5 shrink-0 text-xs tracking-wider uppercase sm:text-[10px]"
-                >
-                  {viewItem.state?.label}
-                </Badge>
-              )}
-            </div>
+            <DialogTitle className="truncate pr-6 text-xl">{viewItem?.email}</DialogTitle>
             <DialogDescription className="sr-only">{t("Common.details")}</DialogDescription>
           </DialogHeader>
           <div className="space-y-6">
@@ -376,8 +308,6 @@ export function UserTable({
         {editItem && (
           <UserForm
             item={editItem}
-            authorities={authorities}
-            states={states}
             onSuccess={() => {
               setEditItem(null);
               setFilterQuery("");
@@ -386,16 +316,6 @@ export function UserTable({
           />
         )}
       </Sheet>
-
-      <DataTableDeleteDialogs
-        deleteItem={deleteItem}
-        setDeleteItem={setDeleteItem}
-        isBulkDeleting={isBulkDeleting}
-        setIsBulkDeleting={setIsBulkDeleting}
-        isPending={isPending}
-        handleDelete={handleDelete}
-        handleBulkDelete={handleBulkDelete}
-      />
     </>
   );
 }

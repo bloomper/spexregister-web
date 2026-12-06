@@ -211,11 +211,6 @@ export function AnalyticsDashboard({ data }: { data: Analytics }) {
               title={t("topEditors")}
               buckets={operations.topEditors}
             />
-            <AnalyticsBarChart
-              className="md:col-span-2"
-              title={t("usersByState")}
-              buckets={operations.usersByState}
-            />
           </div>
         </TabsContent>
       )}

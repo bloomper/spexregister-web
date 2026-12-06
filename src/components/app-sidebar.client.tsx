@@ -110,10 +110,7 @@ export function AppSidebar({ roles, spexare, accountUrl, ...props }: AppSidebarP
         title: t("User.heading"),
         icon: Users,
         isActive: pathname.startsWith("/users"),
-        items: [
-          { title: t("Common.manage"), url: "/users/manage" },
-          { title: t("Common.create"), url: "/users/create" },
-        ],
+        items: [{ title: t("Common.manage"), url: "/users/manage" }],
       });
     }
 

@@ -119,7 +119,6 @@ describe("auditEntityHref", () => {
 
   it("has no link for a type with no page of its own, or no target at all", () => {
     expect(auditEntityHref({ type: AuditedType.SpexDetails, id: 1 })).toBeNull();
-    expect(auditEntityHref({ type: AuditedType.State, id: 1 })).toBeNull();
     expect(auditEntityHref(null)).toBeNull();
     expect(auditEntityHref(undefined)).toBeNull();
   });

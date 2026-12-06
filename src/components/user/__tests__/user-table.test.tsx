@@ -13,19 +13,10 @@ vi.mock("next/navigation", () => ({
 vi.mock("@/app/(app)/users/actions.server", () => ({
   getPageAction: vi.fn(),
   getAction: vi.fn(),
-  createAction: vi.fn(),
-  updateAction: vi.fn(),
-  deleteAction: vi.fn(),
-  bulkDeleteAction: vi.fn(),
   exportAction: vi.fn(),
-  importAction: vi.fn(),
-  getAuthoritiesAction: vi.fn(),
-  addAuthoritiesAction: vi.fn(),
-  removeAuthoritiesAction: vi.fn(),
-  getStatesAction: vi.fn(),
-  setStateAction: vi.fn(),
   addSpexareAction: vi.fn(),
   removeSpexareAction: vi.fn(),
+  setSpexareAutoLinkAction: vi.fn(),
   searchSpexareAction: vi.fn(),
   getRevisionsAction: vi.fn(),
   getRestorePreviewAction: vi.fn(),
@@ -38,7 +29,6 @@ const rows = [
     id: "u1",
     externalId: "ext-1",
     email: "ada@example.com",
-    state: { id: "ACTIVE", label: "Aktiv" },
     authorities: [{ id: "ADMIN", label: "Admin" }],
     spexare: null,
     ...audited,
@@ -47,7 +37,6 @@ const rows = [
     id: "u2",
     externalId: "ext-2",
     email: "grace@example.com",
-    state: null,
     authorities: [],
     spexare: { id: "s1", firstName: "Grace", lastName: "Hopper" },
     ...audited,
@@ -62,11 +51,7 @@ beforeEach(() => {
 describe("UserTable", () => {
   it("lists the rows", () => {
     renderWithQueue(
-      <UserTable
-        initialData={pageOf(rows)}
-        authorities={[{ id: "ADMIN", label: "Admin" } as never]}
-        states={[{ id: "ACTIVE", label: "Aktiv" } as never]}
-      />
+<UserTable initialData={pageOf(rows)} />
     );
 
     expect(screen.getByText("ada@example.com")).toBeInTheDocument();
@@ -75,11 +60,7 @@ describe("UserTable", () => {
 
   it("filters and resets the filter", async () => {
     renderWithQueue(
-      <UserTable
-        initialData={pageOf(rows)}
-        authorities={[{ id: "ADMIN", label: "Admin" } as never]}
-        states={[{ id: "ACTIVE", label: "Aktiv" } as never]}
-      />
+<UserTable initialData={pageOf(rows)} />
     );
 
     await userEvent.type(screen.getByPlaceholderText("User.filterPlaceholder"), "gra");
@@ -95,11 +76,7 @@ describe("UserTable", () => {
 
   it("opens a row's details", async () => {
     renderWithQueue(
-      <UserTable
-        initialData={pageOf(rows)}
-        authorities={[{ id: "ADMIN", label: "Admin" } as never]}
-        states={[{ id: "ACTIVE", label: "Aktiv" } as never]}
-      />
+<UserTable initialData={pageOf(rows)} />
     );
 
     await userEvent.click(screen.getByText("ada@example.com"));
@@ -109,11 +86,7 @@ describe("UserTable", () => {
 
   it("offers bulk actions for the selected rows", async () => {
     renderWithQueue(
-      <UserTable
-        initialData={pageOf(rows)}
-        authorities={[{ id: "ADMIN", label: "Admin" } as never]}
-        states={[{ id: "ACTIVE", label: "Aktiv" } as never]}
-      />
+<UserTable initialData={pageOf(rows)} />
     );
 
     await userEvent.click(screen.getAllByRole("checkbox")[1]);

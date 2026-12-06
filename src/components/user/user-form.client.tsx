@@ -1,31 +1,25 @@
 "use client";
 
-import { Controller, useForm, useWatch } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { UserFormInput, UserFormOutput, userFormSchema } from "@/lib/user/schema";
-import { Authority, Spexare, State, User } from "@/gql/schema";
+import { Spexare, User } from "@/gql/schema";
 import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import {
-  addAuthoritiesAction,
   addSpexareAction,
-  createAction,
-  removeAuthoritiesAction,
   removeSpexareAction,
-  setSpexareAutoLinkAction,
   searchSpexareAction,
-  setStateAction,
-  updateAction,
+  setSpexareAutoLinkAction,
 } from "@/app/(app)/users/actions.server";
 import { Button } from "@bloomper/fgv-web-ui/ui/button";
 import { Switch } from "@bloomper/fgv-web-ui/ui/switch";
-import { Input } from "@bloomper/fgv-web-ui/ui/input";
+import { Badge } from "@bloomper/fgv-web-ui/ui/badge";
 import { SheetClose, SheetFooter } from "@bloomper/fgv-web-ui/ui/sheet";
 import { Field, FieldContent, FieldDescription, FieldError, FieldLabel } from "@bloomper/fgv-web-ui/ui/field";
 import { cn, translateError } from "@/utils/utils";
 import { ScrollArea } from "@bloomper/fgv-web-ui/ui/scroll-area";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@bloomper/fgv-web-ui/ui/select";
 import { Check, ChevronsUpDown, X } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@bloomper/fgv-web-ui/ui/popover";
 import {
@@ -36,21 +30,22 @@ import {
   CommandItem,
   CommandList,
 } from "@bloomper/fgv-web-ui/ui/command";
-import { Checkbox } from "@bloomper/fgv-web-ui/ui/checkbox";
 import { EditFormShell } from "@/components/edit-queue/edit-form-shell.client";
 import { useReportEditQueueFormState } from "@/components/edit-queue/edit-queue-form-state.client";
 
 interface UserFormProps {
-  item?: User;
-  authorities: Authority[];
-  states: State[];
+  item: User;
   onSuccess: (updated?: { id: string }) => void;
   onError?: () => void;
   embedded?: boolean;
   formId?: string;
 }
 
-export function UserForm({ item, authorities, states, onSuccess, onError, embedded, formId }: UserFormProps) {
+/**
+ * Links a user to their spexare. The account itself, its roles and state are managed in Medlemskap, so they are only
+ * shown here.
+ */
+export function UserForm({ item, onSuccess, onError, embedded, formId }: UserFormProps) {
   const t = useTranslations();
   const [isPending, startTransition] = useTransition();
   const [spexareResults, setSpexareResults] = useState<Spexare[]>([]);
@@ -58,7 +53,6 @@ export function UserForm({ item, authorities, states, onSuccess, onError, embedd
   const [spexareSearchOpen, setSpexareSearchOpen] = useState(false);
 
   const {
-    register,
     handleSubmit,
     control,
     setValue,
@@ -66,11 +60,8 @@ export function UserForm({ item, authorities, states, onSuccess, onError, embedd
   } = useForm<UserFormInput, unknown, UserFormOutput>({
     resolver: zodResolver(userFormSchema),
     defaultValues: {
-      email: item?.email ?? "",
-      stateId: item?.state?.id ?? "",
-      authorityIds: item?.authorities?.map((a) => a?.id).filter((id): id is string => !!id) ?? [],
-      spexareId: item?.spexare?.id ?? null,
-      spexareAutoLink: item?.spexareAutoLink ?? true,
+      spexareId: item.spexare?.id ?? null,
+      spexareAutoLink: item.spexareAutoLink ?? true,
     },
   });
 
@@ -95,55 +86,21 @@ export function UserForm({ item, authorities, states, onSuccess, onError, embedd
   const onSubmit = handleSubmit((data) => {
     startTransition(async () => {
       try {
-        let userId: string;
-
-        if (item) {
-          if (data.email !== item.email) {
-            await updateAction(item.id, data);
-          }
-          userId = item.id;
-        } else {
-          const result = await createAction(data);
-          userId = result.id;
-        }
-
-        const initialAuthIds = new Set(item?.authorities?.map((a) => a?.id).filter((id): id is string => !!id) ?? []);
-        const currentAuthIds = new Set(data.authorityIds);
-
-        const toAdd = data.authorityIds.filter((id) => !initialAuthIds.has(id));
-        const toRemove = Array.from(initialAuthIds).filter((id) => !currentAuthIds.has(id));
-
-        const tasks = [];
-
-        if (toAdd.length > 0) {
-          tasks.push(addAuthoritiesAction(userId, toAdd));
-        }
-        if (toRemove.length > 0) {
-          tasks.push(removeAuthoritiesAction(userId, toRemove));
-        }
-
-        if (data.stateId !== item?.state?.id) {
-          tasks.push(setStateAction(userId, data.stateId));
-        }
-
-        if (data.spexareId !== (item?.spexare?.id ?? null)) {
+        if (data.spexareId !== (item.spexare?.id ?? null)) {
           if (data.spexareId) {
-            tasks.push(addSpexareAction(userId, data.spexareId));
+            await addSpexareAction(item.id, data.spexareId);
           } else {
-            tasks.push(removeSpexareAction(userId));
+            await removeSpexareAction(item.id);
           }
         }
-
-        await Promise.all(tasks);
 
         // After the link, as removing a link by hand turns the automatic link off
-        if (item && data.spexareAutoLink !== undefined && data.spexareAutoLink !== (item.spexareAutoLink ?? true)) {
-          await setSpexareAutoLinkAction(userId, data.spexareAutoLink);
+        if (data.spexareAutoLink !== undefined && data.spexareAutoLink !== (item.spexareAutoLink ?? true)) {
+          await setSpexareAutoLinkAction(item.id, data.spexareAutoLink);
         }
 
-        toast.success(item ? t("Common.updateSuccess") : t("Common.createSuccess"));
-        const updated = item ? { ...item, ...data } : undefined;
-        onSuccess(updated);
+        toast.success(t("Common.updateSuccess"));
+        onSuccess({ ...item, ...data });
       } catch (error) {
         void error;
         toast.error(t("Common.errorOccurred"));
@@ -155,7 +112,7 @@ export function UserForm({ item, authorities, states, onSuccess, onError, embedd
   return (
     <EditFormShell
       embedded={embedded}
-      title={item ? t("User.editHeading") : t("User.createHeading")}
+      title={t("User.editHeading")}
     >
       <form
         id={formId}
@@ -164,95 +121,32 @@ export function UserForm({ item, authorities, states, onSuccess, onError, embedd
       >
         <ScrollArea className="min-h-0 flex-1 border-t">
           <div className="space-y-6 px-6 py-6 pb-12">
-            {item && (
+            <dl className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-1">
-                <FieldLabel>{t("User.externalId")}</FieldLabel>
-                <div className="text-muted-foreground font-mono text-sm break-all">{item.externalId}</div>
+                <dt className="text-sm font-medium">{t("User.email")}</dt>
+                <dd className="text-muted-foreground text-sm break-all">{item.email}</dd>
               </div>
-            )}
-
-            <Field data-invalid={!!errors.email}>
-              <FieldLabel>{t("User.email")}</FieldLabel>
-              <FieldContent>
-                <Input
-                  {...register("email")}
-                  disabled={isPending}
-                />
-                <FieldError errors={[translateError(t, errors.email)]} />
-              </FieldContent>
-            </Field>
-
-            <Field data-invalid={!!errors.stateId}>
-              <FieldLabel>{t("User.state")}</FieldLabel>
-              <FieldContent>
-                <Controller
-                  control={control}
-                  name="stateId"
-                  render={({ field }) => (
-                    <Select
-                      onValueChange={field.onChange}
-                      value={field.value}
-                      disabled={isPending}
-                      items={states.map((s) => ({ value: s.id, label: s.label }))}
-                    >
-                      <SelectTrigger>
-                        <SelectValue placeholder={t("Common.select")} />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {states.map((s) => (
-                          <SelectItem
-                            key={s.id}
-                            value={s.id}
-                          >
-                            {s.label}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  )}
-                />
-                <FieldError errors={[translateError(t, errors.stateId)]} />
-              </FieldContent>
-            </Field>
-
-            <Field data-invalid={!!errors.authorityIds}>
-              <FieldLabel>{t("User.authorities")}</FieldLabel>
-              <FieldContent>
-                <div className="grid grid-cols-1 gap-3 pt-1 sm:grid-cols-2">
-                  {authorities.map((auth) => (
-                    <div
-                      key={auth.id}
-                      className="flex items-center space-x-2"
-                    >
-                      <Controller
-                        control={control}
-                        name="authorityIds"
-                        render={({ field }) => (
-                          <Checkbox
-                            id={`auth-${auth.id}`}
-                            checked={field.value.includes(auth.id)}
-                            onCheckedChange={(checked) => {
-                              const current = new Set(field.value);
-                              if (checked) current.add(auth.id);
-                              else current.delete(auth.id);
-                              field.onChange(Array.from(current));
-                            }}
-                            disabled={isPending}
-                          />
-                        )}
-                      />
-                      <label
-                        htmlFor={`auth-${auth.id}`}
-                        className="cursor-pointer text-sm leading-none font-medium"
-                      >
-                        {auth.label}
-                      </label>
-                    </div>
-                  ))}
-                </div>
-                <FieldError errors={[translateError(t, errors.authorityIds)]} />
-              </FieldContent>
-            </Field>
+              <div className="space-y-1">
+                <dt className="text-sm font-medium">{t("User.externalId")}</dt>
+                <dd className="text-muted-foreground font-mono text-sm break-all">{item.externalId}</dd>
+              </div>
+              <div className="space-y-1">
+                <dt className="text-sm font-medium">{t("User.authorities")}</dt>
+                <dd className="flex flex-wrap gap-1">
+                  {item.authorities?.length
+                    ? item.authorities.map((auth) => (
+                        <Badge
+                          key={auth?.id}
+                          variant="secondary"
+                        >
+                          {auth?.label}
+                        </Badge>
+                      ))
+                    : "-"}
+                </dd>
+              </div>
+            </dl>
+            <p className="text-muted-foreground text-sm">{t("User.managedInMedlemskap")}</p>
 
             <Field data-invalid={!!errors.spexareId}>
               <FieldLabel>{t("User.spexareHeading")}</FieldLabel>
@@ -274,9 +168,9 @@ export function UserForm({ item, authorities, states, onSuccess, onError, embedd
                     >
                       <div className="truncate">
                         {selectedSpexareId
-                          ? (spexareResults.find((s) => s.id === selectedSpexareId) ?? item?.spexare)?.firstName +
+                          ? (spexareResults.find((s) => s.id === selectedSpexareId) ?? item.spexare)?.firstName +
                             " " +
-                            (spexareResults.find((s) => s.id === selectedSpexareId) ?? item?.spexare)?.lastName
+                            (spexareResults.find((s) => s.id === selectedSpexareId) ?? item.spexare)?.lastName
                           : t("Common.select")}
                       </div>
                       <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
@@ -341,20 +235,18 @@ export function UserForm({ item, authorities, states, onSuccess, onError, embedd
               </FieldContent>
             </Field>
 
-            {item && (
-              <Field orientation="horizontal">
-                <Switch
-                  id="spexareAutoLink"
-                  checked={spexareAutoLink ?? true}
-                  onCheckedChange={(checked) => setValue("spexareAutoLink", checked, { shouldDirty: true })}
-                  disabled={isPending}
-                />
-                <FieldContent>
-                  <FieldLabel htmlFor="spexareAutoLink">{t("User.spexareAutoLink")}</FieldLabel>
-                  <FieldDescription>{t("User.spexareAutoLinkDescription")}</FieldDescription>
-                </FieldContent>
-              </Field>
-            )}
+            <Field orientation="horizontal">
+              <Switch
+                id="spexareAutoLink"
+                checked={spexareAutoLink ?? true}
+                onCheckedChange={(checked) => setValue("spexareAutoLink", checked, { shouldDirty: true })}
+                disabled={isPending}
+              />
+              <FieldContent>
+                <FieldLabel htmlFor="spexareAutoLink">{t("User.spexareAutoLink")}</FieldLabel>
+                <FieldDescription>{t("User.spexareAutoLinkDescription")}</FieldDescription>
+              </FieldContent>
+            </Field>
           </div>
         </ScrollArea>
 
@@ -369,7 +261,7 @@ export function UserForm({ item, authorities, states, onSuccess, onError, embedd
                 />
               }
             >
-              {item ? t("Common.close") : t("Common.cancel")}
+              {t("Common.close")}
             </SheetClose>
             <Button
               type="submit"

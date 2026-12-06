@@ -113,7 +113,7 @@ export function PartnerManager({ spexareId, initialPartner }: PartnerManagerProp
                     alt={`${partner.firstName} ${partner.lastName}`}
                     fill
                     unoptimized
-                    className="object-cover"
+                    className="object-cover object-[50%_20%]"
                   />
                 ) : (
                   <div className="flex h-full items-center justify-center">
@@ -178,6 +178,7 @@ export function PartnerManager({ spexareId, initialPartner }: PartnerManagerProp
                           width={32}
                           height={32}
                           unoptimized
+                          className="h-full w-full object-cover object-[50%_20%]"
                         />
                       ) : (
                         <User className="text-muted-foreground h-4 w-4" />

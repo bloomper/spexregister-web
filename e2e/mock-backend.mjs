@@ -224,7 +224,6 @@ const analytics = {
     complete: 243,
   },
   operations: {
-    usersByState: [bucket("ACTIVE", "Aktiv", 1)],
     usersWithoutSpexare: 1,
     spexareWithoutUser: 2,
     revisionsByMonth: [bucket("2026-01", "2026-01", 4)],
@@ -544,7 +543,6 @@ const userList = [
     externalId: "ext-1",
     email: "admin@example.com",
     authorities: [{ id: "1", label: "ADMIN" }],
-    state: { id: "1", label: "ACTIVE" },
     spexare: null,
   },
   {
@@ -552,7 +550,6 @@ const userList = [
     externalId: "ext-2",
     email: "redaktor@example.com",
     authorities: [{ id: "2", label: "EDITOR" }],
-    state: { id: "1", label: "ACTIVE" },
     spexare: null,
   },
 ];
@@ -669,7 +666,6 @@ const resolvers = {
       { id: "USER", label: "Användare" },
     ],
   }),
-  States: () => ({ states: [] }),
   Analytics: () => ({ analytics }),
   AnalyticsSummary: () => ({ analytics }),
   Countries: () => ({

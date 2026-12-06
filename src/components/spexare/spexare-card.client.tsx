@@ -88,7 +88,7 @@ export function SpexareCard({ spexare, index, isMe, canEdit, onSelect, onEdit, o
               preload={index < 2}
               unoptimized
               sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-              className="object-cover transition-transform group-hover:scale-105"
+              className="object-cover object-[50%_20%] transition-transform group-hover:scale-105"
             />
           ) : (
             <div className="flex h-full w-full items-center justify-center">

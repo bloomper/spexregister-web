@@ -37,8 +37,6 @@ const EMPTY_OPTIONS: EditQueueOptions = {
   taskCategories: [],
   spex: [],
   spexCategories: [],
-  authorities: [],
-  states: [],
 };
 
 type QueueAction = { type: "goTo"; index: number } | { type: "close" } | { type: "clear" } | { type: "remove" };

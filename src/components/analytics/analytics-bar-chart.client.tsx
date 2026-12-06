@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Bar, BarChart, CartesianGrid, Cell, LabelList, XAxis, YAxis } from "recharts";
+import { Bar, BarChart, CartesianGrid, LabelList, XAxis, YAxis } from "recharts";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Bucket } from "@/gql/schema";
@@ -46,14 +46,16 @@ export function AnalyticsBarChart({
     href: bucketHref(bucket),
   }));
 
-  const open = React.useCallback(
-    (href: string | null) => {
-      if (href) {
-        router.push(href);
-      }
-    },
-    [router]
-  );
+  // The whole row is the click target, not just the bar: a bar for a small count is a sliver that is near
+  // impossible to hit. A transparent background behind each bar spans the row, and Recharts hands the bar's
+  // onClick to it too, with the row's index.
+  const clickable = data.some((row) => row.href);
+  const open = (index: number) => {
+    const href = data[index]?.href;
+    if (href) {
+      router.push(href);
+    }
+  };
 
   const config = { count: { label: t("count"), color: "var(--chart-3)" } };
   const isRanked = orientation === "horizontal";
@@ -129,6 +131,9 @@ export function AnalyticsBarChart({
                 radius={isRanked ? [0, 4, 4, 0] : [4, 4, 0, 0]}
                 fill="var(--color-count)"
                 maxBarSize={MAX_BAR}
+                background={{ fill: "transparent", cursor: clickable ? "pointer" : undefined }}
+                cursor={clickable ? "pointer" : undefined}
+                onClick={(_, index) => open(index)}
               >
                 {isRanked && (
                   <LabelList
@@ -138,13 +143,6 @@ export function AnalyticsBarChart({
                     className="fill-muted-foreground text-xs tabular-nums"
                   />
                 )}
-                {data.map((row) => (
-                  <Cell
-                    key={row.key}
-                    cursor={row.href ? "pointer" : undefined}
-                    onClick={() => open(row.href)}
-                  />
-                ))}
               </Bar>
             </BarChart>
           </ChartContainer>

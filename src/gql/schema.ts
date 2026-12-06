@@ -199,7 +199,6 @@ export enum AuditedType {
   SpexActivity = 'SPEX_ACTIVITY',
   SpexCategory = 'SPEX_CATEGORY',
   SpexDetails = 'SPEX_DETAILS',
-  State = 'STATE',
   Tag = 'TAG',
   Task = 'TASK',
   TaskActivity = 'TASK_ACTIVITY',
@@ -468,6 +467,117 @@ export enum ImpexType {
   Pdf = 'PDF'
 }
 
+/**
+ * One task of one spexare in one spex, or the spex alone without taskId. Records of the same spexare and spex share an
+ * activity, and of the same task a task activity. Actors are replaced when given and left alone when not.
+ */
+export type ImportActivityInput = {
+  actors?: InputMaybe<Array<ImportActorInput>>;
+  sourceKey: Scalars['String']['input'];
+  /** Spexipedia's id of the spex or revival. */
+  spexId: Scalars['ID']['input'];
+  /** The spexare's source key. */
+  spexare: Scalars['String']['input'];
+  /** Spexipedia's id of the task. */
+  taskId?: InputMaybe<Scalars['ID']['input']>;
+};
+
+export type ImportActorInput = {
+  /** Spexipedia's id of the character. */
+  characterId?: InputMaybe<Scalars['ID']['input']>;
+  role?: InputMaybe<Scalars['String']['input']>;
+  /** A vocal type, e.g. B1. */
+  vocal: Scalars['String']['input'];
+};
+
+export type ImportAddressInput = {
+  city?: InputMaybe<Scalars['String']['input']>;
+  /** ISO 3166-1 alpha-2. */
+  country?: InputMaybe<Scalars['String']['input']>;
+  emailAddress?: InputMaybe<Scalars['String']['input']>;
+  phone?: InputMaybe<Scalars['String']['input']>;
+  phoneMobile?: InputMaybe<Scalars['String']['input']>;
+  postalCode?: InputMaybe<Scalars['String']['input']>;
+  streetAddress?: InputMaybe<Scalars['String']['input']>;
+  /** An address type, e.g. HOME. */
+  type: Scalars['String']['input'];
+};
+
+export type ImportBatchInput = {
+  activities?: InputMaybe<Array<ImportActivityInput>>;
+  news?: InputMaybe<Array<ImportNewsInput>>;
+  partners?: InputMaybe<Array<ImportPartnerInput>>;
+  spexare?: InputMaybe<Array<ImportSpexareInput>>;
+  tags?: InputMaybe<Array<ImportTagInput>>;
+  users?: InputMaybe<Array<ImportUserInput>>;
+};
+
+export type ImportBatchItem = {
+  __typename?: 'ImportBatchItem';
+  id?: Maybe<Scalars['ID']['output']>;
+  kind: Scalars['String']['output'];
+  /** In this language (sv or en); the request's when not given. */
+  message?: Maybe<Scalars['String']['output']>;
+  outcome: ImportBatchOutcome;
+  sourceKey: Scalars['String']['output'];
+  /** In this language (sv or en); the request's when not given. */
+  warnings: Array<Scalars['String']['output']>;
+};
+
+
+export type ImportBatchItemMessageArgs = {
+  locale?: InputMaybe<Scalars['String']['input']>;
+};
+
+
+export type ImportBatchItemWarningsArgs = {
+  locale?: InputMaybe<Scalars['String']['input']>;
+};
+
+export enum ImportBatchOutcome {
+  Created = 'CREATED',
+  Failed = 'FAILED',
+  Kept = 'KEPT',
+  Unchanged = 'UNCHANGED',
+  Updated = 'UPDATED'
+}
+
+export type ImportBatchResult = {
+  __typename?: 'ImportBatchResult';
+  created: Scalars['Int']['output'];
+  dryRun: Scalars['Boolean']['output'];
+  failed: Scalars['Int']['output'];
+  items: Array<ImportBatchItem>;
+  kept: Scalars['Int']['output'];
+  unchanged: Scalars['Int']['output'];
+  updated: Scalars['Int']['output'];
+};
+
+export type ImportFileInput = {
+  name?: InputMaybe<Scalars['String']['input']>;
+  sha256: Scalars['String']['input'];
+};
+
+export type ImportMembershipInput = {
+  type: Scalars['String']['input'];
+  year: Scalars['String']['input'];
+};
+
+export type ImportNewsInput = {
+  sourceKey: Scalars['String']['input'];
+  subject: Scalars['String']['input'];
+  text: Scalars['String']['input'];
+  visibleFrom?: InputMaybe<Scalars['Date']['input']>;
+  visibleTo?: InputMaybe<Scalars['Date']['input']>;
+};
+
+/** Two spexare, by source key, who are each other's partners. */
+export type ImportPartnerInput = {
+  partner: Scalars['String']['input'];
+  sourceKey: Scalars['String']['input'];
+  spexare: Scalars['String']['input'];
+};
+
 /** What an import did. */
 export type ImportResult = {
   __typename?: 'ImportResult';
@@ -477,6 +587,48 @@ export type ImportResult = {
   /** How many records of each kind were created, updated and removed. */
   messages?: Maybe<Array<Maybe<Scalars['String']['output']>>>;
   success: Scalars['Boolean']['output'];
+};
+
+/** A spexare with what is part of it; an update replaces the parts. FGV memberships are refused: they are Medlemskap's. */
+export type ImportSpexareInput = {
+  addresses?: InputMaybe<Array<ImportAddressInput>>;
+  comment?: InputMaybe<Scalars['String']['input']>;
+  consents?: InputMaybe<Array<ImportTypeValueInput>>;
+  deceased: Scalars['Boolean']['input'];
+  firstName: Scalars['String']['input'];
+  graduation?: InputMaybe<Scalars['String']['input']>;
+  /** A file uploaded to /api/import/files/{sha256}: PNG, JPEG, GIF or SVG. */
+  image?: InputMaybe<ImportFileInput>;
+  lastName: Scalars['String']['input'];
+  /** External memberships only (e.g. CING). */
+  memberships?: InputMaybe<Array<ImportMembershipInput>>;
+  nickName?: InputMaybe<Scalars['String']['input']>;
+  published: Scalars['Boolean']['input'];
+  /** YYYYMMDD or YYYYMMDD-NNNN, in clear; the register encrypts it. */
+  socialSecurityNumber?: InputMaybe<Scalars['String']['input']>;
+  sourceKey: Scalars['String']['input'];
+  /** Source keys of tags. */
+  tags?: InputMaybe<Array<Scalars['String']['input']>>;
+  toggles?: InputMaybe<Array<ImportTypeValueInput>>;
+};
+
+export type ImportTagInput = {
+  name: Scalars['String']['input'];
+  sourceKey: Scalars['String']['input'];
+};
+
+export type ImportTypeValueInput = {
+  type: Scalars['String']['input'];
+  value: Scalars['Boolean']['input'];
+};
+
+/** A Keycloak account, made by the migration, as a user of the register. */
+export type ImportUserInput = {
+  /** The account's subject. */
+  externalId: Scalars['String']['input'];
+  sourceKey: Scalars['String']['input'];
+  /** The spexare's source key. */
+  spexare?: InputMaybe<Scalars['String']['input']>;
 };
 
 /** An import or export job. */
@@ -596,6 +748,18 @@ export type MedlemskapSpexare = {
   postalAddress?: Maybe<MedlemskapPostalAddress>;
 };
 
+export type MedlemskapSpexareInput = {
+  email: Scalars['String']['input'];
+  firstName: Scalars['String']['input'];
+  lastName: Scalars['String']['input'];
+};
+
+export type MedlemskapUserLink = {
+  __typename?: 'MedlemskapUserLink';
+  spexareId: Scalars['ID']['output'];
+  userId: Scalars['ID']['output'];
+};
+
 /** Membership of an association in one year. Internal memberships (FGV) are a copy of Medlemskap's and cannot be changed here. */
 export type Membership = {
   __typename?: 'Membership';
@@ -666,6 +830,14 @@ export type Mutation = {
   consentDelete?: Maybe<Scalars['Void']['output']>;
   /** Every role, with WRITE on the spexare. */
   consentUpdate?: Maybe<Consent>;
+  /**
+   * IMPORT. Imports records by source key, kind by kind in the order of the input's fields: a new key creates, a known
+   * one updates what it made unless the content is the same (UNCHANGED) or someone has changed it since (KEPT). Each
+   * record is its own transaction; with dryRun everything is rolled back. At most 500 records.
+   */
+  importBatch: ImportBatchResult;
+  /** IMPORT. Removes what was imported under the source prefix and is still unchanged; returns how many. */
+  importForget: Scalars['Int']['output'];
   /** ADMIN. Rebuilds the spexare search index in the background. */
   indexSpexare?: Maybe<Scalars['Void']['output']>;
   /** ADMIN or EDITOR. Removes one of the caller's finished jobs with its files. */
@@ -674,6 +846,11 @@ export type Mutation = {
   maintenanceJobRun: Scalars['Boolean']['output'];
   /** MEMBERSHIP. Links a Keycloak user to a spexare that nobody else is linked to; replaces the user's earlier link. */
   medlemskapLinkUser: MedlemskapSpexare;
+  /**
+   * MEMBERSHIP. Creates a spexare for someone who is not in the register, e.g. a new member who paid online, with the email
+   * address on a home address; returns the spexare that has the address already, if there is one. Not published.
+   */
+  medlemskapSpexareCreate: MedlemskapSpexare;
   /**
    * Every role, with WRITE on the spexare. typeId is an external MEMBERSHIP type such as CING; internal types such as FGV
    * are refused, and the spexare cannot be a member twice in a year.
@@ -776,18 +953,6 @@ export type Mutation = {
   toggleDelete?: Maybe<Scalars['Void']['output']>;
   /** ADMIN, EDITOR or USER with WRITE on the spexare. */
   toggleUpdate?: Maybe<Toggle>;
-  /** ADMIN. Gives the user's Keycloak account the roles it lacks. */
-  userAuthoritiesAdd?: Maybe<Scalars['Void']['output']>;
-  /** ADMIN. Takes the roles from the user's Keycloak account. */
-  userAuthoritiesRemove?: Maybe<Scalars['Void']['output']>;
-  /** ADMIN. Gives the user's Keycloak account the role. */
-  userAuthorityAdd?: Maybe<Scalars['Void']['output']>;
-  /** ADMIN. Takes the role from the user's Keycloak account. */
-  userAuthorityRemove?: Maybe<Scalars['Void']['output']>;
-  /** ADMIN. Creates the Keycloak account with a temporary password, returned once, and the user in the initial state. */
-  userCreate?: Maybe<User>;
-  /** ADMIN. Removes the Keycloak account and the user. The user's spexare stays. */
-  userDelete?: Maybe<Scalars['Void']['output']>;
   /**
    * ADMIN. Links the user to their spexare, which then reads and changes it. Fails when the spexare belongs to another
    * user.
@@ -797,10 +962,6 @@ export type Mutation = {
   userSpexareAutoLinkSet?: Maybe<Scalars['Void']['output']>;
   /** ADMIN. Unlinks the user from their spexare. */
   userSpexareRemove?: Maybe<Scalars['Void']['output']>;
-  /** ADMIN. Moves the user to the state, enabling or disabling the Keycloak account to match. */
-  userStateSet?: Maybe<Scalars['Void']['output']>;
-  /** ADMIN. Changes the email, in Keycloak too. */
-  userUpdate?: Maybe<User>;
 };
 
 
@@ -886,6 +1047,17 @@ export type MutationConsentUpdateArgs = {
 };
 
 
+export type MutationImportBatchArgs = {
+  dryRun?: Scalars['Boolean']['input'];
+  input: ImportBatchInput;
+};
+
+
+export type MutationImportForgetArgs = {
+  sourcePrefix: Scalars['String']['input'];
+};
+
+
 export type MutationJobDeleteArgs = {
   id: Scalars['ID']['input'];
 };
@@ -899,6 +1071,11 @@ export type MutationMaintenanceJobRunArgs = {
 export type MutationMedlemskapLinkUserArgs = {
   spexareId: Scalars['ID']['input'];
   userId: Scalars['ID']['input'];
+};
+
+
+export type MutationMedlemskapSpexareCreateArgs = {
+  input: MedlemskapSpexareInput;
 };
 
 
@@ -1109,40 +1286,6 @@ export type MutationToggleUpdateArgs = {
 };
 
 
-export type MutationUserAuthoritiesAddArgs = {
-  ids: Array<InputMaybe<Scalars['ID']['input']>>;
-  userId: Scalars['ID']['input'];
-};
-
-
-export type MutationUserAuthoritiesRemoveArgs = {
-  ids: Array<InputMaybe<Scalars['ID']['input']>>;
-  userId: Scalars['ID']['input'];
-};
-
-
-export type MutationUserAuthorityAddArgs = {
-  id: Scalars['ID']['input'];
-  userId: Scalars['ID']['input'];
-};
-
-
-export type MutationUserAuthorityRemoveArgs = {
-  id: Scalars['ID']['input'];
-  userId: Scalars['ID']['input'];
-};
-
-
-export type MutationUserCreateArgs = {
-  input: UserCreate;
-};
-
-
-export type MutationUserDeleteArgs = {
-  id: Scalars['ID']['input'];
-};
-
-
 export type MutationUserSpexareAddArgs = {
   id: Scalars['ID']['input'];
   userId: Scalars['ID']['input'];
@@ -1157,17 +1300,6 @@ export type MutationUserSpexareAutoLinkSetArgs = {
 
 export type MutationUserSpexareRemoveArgs = {
   userId: Scalars['ID']['input'];
-};
-
-
-export type MutationUserStateSetArgs = {
-  id: Scalars['ID']['input'];
-  userId: Scalars['ID']['input'];
-};
-
-
-export type MutationUserUpdateArgs = {
-  input: UserUpdate;
 };
 
 /** A news item for the start page. */
@@ -1227,7 +1359,6 @@ export type Operations = {
   spexareWithoutUser: Scalars['Long']['output'];
   /** The 10 who made the most revisions. */
   topEditors: Array<Bucket>;
-  usersByState: Array<Bucket>;
   usersWithoutSpexare: Scalars['Long']['output'];
 };
 
@@ -1371,12 +1502,16 @@ export type Query = {
   me?: Maybe<User>;
   /** MEMBERSHIP. FGV memberships as Spexregister has them, oldest spexare first, for checking that the copy and Medlemskap agree. */
   medlemskapFgvMemberships: Array<MedlemskapMembership>;
+  /** MEMBERSHIP. The spexare that has this email address on an address (case ignored), or null. Fails when several do, so that nobody is created twice. */
+  medlemskapSpexareByEmail?: Maybe<MedlemskapSpexare>;
   /** MEMBERSHIP. Spexare by id, in the given order; unknown ids are left out. At most 2000. */
   medlemskapSpexareByIds: Array<MedlemskapSpexare>;
   /** MEMBERSHIP. The spexare a Keycloak user is linked to, or null. */
   medlemskapSpexareForUser?: Maybe<MedlemskapSpexare>;
   /** MEMBERSHIP. Spexare whose name or nickname contains every word. At most 50. */
   medlemskapSpexareSearch: Array<MedlemskapSpexare>;
+  /** MEMBERSHIP. Which spexare each of these Keycloak users is linked to; users without a spexare are left out. At most 2000. */
+  medlemskapUserLinks: Array<MedlemskapUserLink>;
   /** ADMIN, EDITOR or USER. USER sees published news only. */
   news?: Maybe<News>;
   /** ADMIN or EDITOR. */
@@ -1462,10 +1597,6 @@ export type Query = {
   spexipediaSpexare: Array<SpexipediaSpexare>;
   /** SPEXIPEDIA. Published spexare whose name or nickname contains every word, for picking credits. */
   spexipediaSpexareSearch: Array<SpexipediaSpexare>;
-  /** ADMIN, EDITOR or USER. */
-  state?: Maybe<State>;
-  /** ADMIN, EDITOR or USER. */
-  states?: Maybe<Array<Maybe<State>>>;
   /** ADMIN. Where the sync of base data from Spexipedia and of FGV memberships from Medlemskap has got to. */
   syncSources: Array<SyncSource>;
   /** Every role. */
@@ -1662,6 +1793,20 @@ export type QueryMedlemskapFgvMembershipsArgs = {
  *
  * Lists only ever contain what the caller may read.
  */
+export type QueryMedlemskapSpexareByEmailArgs = {
+  email: Scalars['String']['input'];
+};
+
+
+/**
+ * Queries named *Paged return a Relay connection: page with first and after, or last and before. Their filter is an
+ * expression of criteria such as year:2024, title:*Ali* or parent!NULL combined with AND, OR and parentheses. The
+ * operators are : (equals), ! (not equals), >, < and ~ (SQL LIKE); an asterisk at the start or end of a value of : makes
+ * it ends with, starts with or contains, and NULL, TRUE and FALSE compare as such. Nested attributes such as details.title
+ * can be filtered on only where the type allows it. sort names attributes, ordered by direction.
+ *
+ * Lists only ever contain what the caller may read.
+ */
 export type QueryMedlemskapSpexareByIdsArgs = {
   ids: Array<Scalars['ID']['input']>;
 };
@@ -1693,6 +1838,20 @@ export type QueryMedlemskapSpexareForUserArgs = {
 export type QueryMedlemskapSpexareSearchArgs = {
   first?: InputMaybe<Scalars['Int']['input']>;
   q: Scalars['String']['input'];
+};
+
+
+/**
+ * Queries named *Paged return a Relay connection: page with first and after, or last and before. Their filter is an
+ * expression of criteria such as year:2024, title:*Ali* or parent!NULL combined with AND, OR and parentheses. The
+ * operators are : (equals), ! (not equals), >, < and ~ (SQL LIKE); an asterisk at the start or end of a value of : makes
+ * it ends with, starts with or contains, and NULL, TRUE and FALSE compare as such. Nested attributes such as details.title
+ * can be filtered on only where the type allows it. sort names attributes, ordered by direction.
+ *
+ * Lists only ever contain what the caller may read.
+ */
+export type QueryMedlemskapUserLinksArgs = {
+  userIds: Array<Scalars['ID']['input']>;
 };
 
 
@@ -2148,35 +2307,6 @@ export type QuerySpexipediaSpexareArgs = {
 export type QuerySpexipediaSpexareSearchArgs = {
   first?: InputMaybe<Scalars['Int']['input']>;
   q: Scalars['String']['input'];
-};
-
-
-/**
- * Queries named *Paged return a Relay connection: page with first and after, or last and before. Their filter is an
- * expression of criteria such as year:2024, title:*Ali* or parent!NULL combined with AND, OR and parentheses. The
- * operators are : (equals), ! (not equals), >, < and ~ (SQL LIKE); an asterisk at the start or end of a value of : makes
- * it ends with, starts with or contains, and NULL, TRUE and FALSE compare as such. Nested attributes such as details.title
- * can be filtered on only where the type allows it. sort names attributes, ordered by direction.
- *
- * Lists only ever contain what the caller may read.
- */
-export type QueryStateArgs = {
-  id: Scalars['ID']['input'];
-};
-
-
-/**
- * Queries named *Paged return a Relay connection: page with first and after, or last and before. Their filter is an
- * expression of criteria such as year:2024, title:*Ali* or parent!NULL combined with AND, OR and parentheses. The
- * operators are : (equals), ! (not equals), >, < and ~ (SQL LIKE); an asterisk at the start or end of a value of : makes
- * it ends with, starts with or contains, and NULL, TRUE and FALSE compare as such. Nested attributes such as details.title
- * can be filtered on only where the type allows it. sort names attributes, ordered by direction.
- *
- * Lists only ever contain what the caller may read.
- */
-export type QueryStatesArgs = {
-  direction?: InputMaybe<SortDirection>;
-  sort?: Array<InputMaybe<Scalars['String']['input']>>;
 };
 
 
@@ -2943,18 +3073,6 @@ export type SpexipediaSpexare = {
   nickname?: Maybe<Scalars['String']['output']>;
 };
 
-/** A state a user can be in. The Keycloak account is enabled only in some states. */
-export type State = {
-  __typename?: 'State';
-  createdAt: Scalars['Instant']['output'];
-  createdBy: Scalars['String']['output'];
-  id: Scalars['ID']['output'];
-  /** In the caller's language. */
-  label: Scalars['String']['output'];
-  lastModifiedAt?: Maybe<Scalars['Instant']['output']>;
-  lastModifiedBy?: Maybe<Scalars['String']['output']>;
-};
-
 /** Subscriptions run over the GraphQL WebSocket, authenticated with the same token as the queries. */
 export type Subscription = {
   __typename?: 'Subscription';
@@ -3217,7 +3335,10 @@ export type TypeValue = {
   value: Scalars['Boolean']['input'];
 };
 
-/** A Keycloak account known to Spexregister. */
+/**
+ * A Keycloak account known to Spexregister. Accounts, their roles and whether they are enabled are managed in Medlemskap;
+ * here a user is only linked to their spexare.
+ */
 export type User = {
   __typename?: 'User';
   /** The Spexregister roles of the Keycloak account. */
@@ -3236,9 +3357,6 @@ export type User = {
    * exactly one without a user has it. Turned off when an admin removes the link by hand.
    */
   spexareAutoLink: Scalars['Boolean']['output'];
-  state?: Maybe<State>;
-  /** Only in the result of userCreate. */
-  temporaryPassword?: Maybe<Scalars['String']['output']>;
 };
 
 export type UserConnection = {
@@ -3248,17 +3366,8 @@ export type UserConnection = {
   totalCount: Scalars['Int']['output'];
 };
 
-export type UserCreate = {
-  email: Scalars['Email']['input'];
-};
-
 export type UserEdge = {
   __typename?: 'UserEdge';
   cursor: Scalars['String']['output'];
   node: User;
-};
-
-export type UserUpdate = {
-  email: Scalars['Email']['input'];
-  id: Scalars['ID']['input'];
 };

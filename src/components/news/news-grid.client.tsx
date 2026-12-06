@@ -130,7 +130,7 @@ export function NewsGrid({
             </div>
           )}
           <div
-            className="flex h-full flex-col"
+            className="flex h-full flex-col gap-4"
             onClick={() => setSelected(n)}
           >
             <CardHeader className="space-y-1">

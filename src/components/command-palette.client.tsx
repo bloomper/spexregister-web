@@ -116,10 +116,6 @@ export function CommandPalette() {
       );
     }
 
-    if (isCurrentUserAdmin) {
-      actionEntries.push({ id: "create-user", label: t("User.createHeading"), href: "/users/create", icon: Plus });
-    }
-
     return { navigation: navigationEntries, actions: actionEntries };
   }, [roles, spexare, t]);
 

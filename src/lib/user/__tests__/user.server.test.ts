@@ -1,15 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import {
-  addAuthorities,
-  addSpexare,
-  getAuthorities,
-  getPaged,
-  getStates,
-  removeAuthorities,
-  removeSpexare,
-  search,
-  setState,
-} from "@/lib/user/user.server";
+import { addSpexare, getAuthorities, getPaged, removeSpexare, search } from "@/lib/user/user.server";
 import { SortDirection } from "@/gql/schema";
 
 const toPromise = vi.fn();
@@ -53,33 +43,9 @@ describe("user read helpers", () => {
     toPromise.mockResolvedValueOnce({ data: {} });
     await expect(getAuthorities()).resolves.toEqual([]);
   });
-
-  it("getStates returns the list, defaulting to empty", async () => {
-    toPromise.mockResolvedValueOnce({ data: { states: [{ id: "s1" }] } });
-    await expect(getStates()).resolves.toEqual([{ id: "s1" }]);
-    toPromise.mockResolvedValueOnce({ data: {} });
-    await expect(getStates()).resolves.toEqual([]);
-  });
 });
 
-describe("user relation mutations", () => {
-  it("addAuthorities forwards userId/ids to the correct field", async () => {
-    toPromise.mockResolvedValue({ data: { userAuthoritiesAdd: true } });
-    await expect(addAuthorities("u1", ["a1", "a2"])).resolves.toBe(true);
-    expect(mutation.mock.calls[0][1]).toEqual({ userId: "u1", ids: ["a1", "a2"] });
-  });
-
-  it("removeAuthorities returns the payload", async () => {
-    toPromise.mockResolvedValue({ data: { userAuthoritiesRemove: true } });
-    await expect(removeAuthorities("u1", ["a1"])).resolves.toBe(true);
-  });
-
-  it("setState forwards userId/id", async () => {
-    toPromise.mockResolvedValue({ data: { userStateSet: true } });
-    await expect(setState("u1", "s1")).resolves.toBe(true);
-    expect(mutation.mock.calls[0][1]).toEqual({ userId: "u1", id: "s1" });
-  });
-
+describe("user spexare link mutations", () => {
   it("addSpexare and removeSpexare return their payloads", async () => {
     toPromise.mockResolvedValueOnce({ data: { userSpexareAdd: true } });
     await expect(addSpexare("u1", "sp1")).resolves.toBe(true);
@@ -91,6 +57,6 @@ describe("user relation mutations", () => {
 
   it("propagates mutation errors", async () => {
     toPromise.mockResolvedValue({ error: new Error("denied") });
-    await expect(setState("u1", "s1")).rejects.toThrow("denied");
+    await expect(removeSpexare("u1")).rejects.toThrow("denied");
   });
 });

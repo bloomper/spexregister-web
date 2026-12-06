@@ -1,12 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
-  bulkDeleteAction,
-  createAction,
+  addSpexareAction,
   getPageAction,
+  removeSpexareAction,
   searchSpexareAction,
-  updateAction,
+  setSpexareAutoLinkAction,
 } from "@/app/(app)/users/actions.server";
-import { create, del, getPaged, update } from "@/lib/user";
+import { addSpexare, getPaged, removeSpexare, setSpexareAutoLink } from "@/lib/user";
 import { getPaged as getSpexarePaged } from "@/lib/spexare";
 import { revalidateTag } from "next/cache";
 
@@ -21,20 +21,12 @@ vi.mock("next/cache", () => ({ revalidateTag: vi.fn() }));
 
 vi.mock("@/lib/user", () => ({
   getPaged: vi.fn(),
-  me: vi.fn(),
-  create: vi.fn(),
-  update: vi.fn(),
-  del: vi.fn(),
+  get: vi.fn(),
   exp: vi.fn(),
-  imp: vi.fn(),
-  getAuthorities: vi.fn(),
-  addAuthorities: vi.fn(),
-  removeAuthorities: vi.fn(),
-  getStates: vi.fn(),
-  setState: vi.fn(),
+  revisions: vi.fn(),
   addSpexare: vi.fn(),
   removeSpexare: vi.fn(),
-  userFormSchema: { parse: (d: unknown) => d },
+  setSpexareAutoLink: vi.fn(),
 }));
 vi.mock("@/lib/spexare", () => ({ getPaged: vi.fn() }));
 
@@ -55,19 +47,16 @@ describe("user getPageAction", () => {
   });
 });
 
-describe("user create/update payload shaping", () => {
-  it("strips authorityIds/stateId/spexareId before create and revalidates", async () => {
-    await createAction({ email: "a@b.c", authorityIds: ["1"], stateId: "s", spexareId: "x" });
+describe("user spexare link", () => {
+  it("links, unlinks and sets the automatic link, revalidating each time", async () => {
+    await addSpexareAction("u1", "s1");
+    await removeSpexareAction("u1");
+    await setSpexareAutoLinkAction("u1", false);
 
-    expect(create).toHaveBeenCalledWith({ email: "a@b.c" });
-    expect(revalidateTag).toHaveBeenCalledWith("user", "max");
-  });
-
-  it("strips authorityIds/stateId/spexareId before update and revalidates", async () => {
-    await updateAction("id1", { email: "d@e.f", authorityIds: ["2"], stateId: "s2", spexareId: "y" });
-
-    expect(update).toHaveBeenCalledWith("id1", { email: "d@e.f" });
-    expect(revalidateTag).toHaveBeenCalledWith("user", "max");
+    expect(addSpexare).toHaveBeenCalledWith("u1", "s1");
+    expect(removeSpexare).toHaveBeenCalledWith("u1");
+    expect(setSpexareAutoLink).toHaveBeenCalledWith("u1", false);
+    expect(revalidateTag).toHaveBeenCalledTimes(3);
   });
 });
 
@@ -86,14 +75,5 @@ describe("user searchSpexareAction", () => {
       full: false,
     });
     expect(result).toEqual([{ id: "s1" }]);
-  });
-});
-
-describe("user bulkDeleteAction", () => {
-  it("deletes every id and revalidates once", async () => {
-    await bulkDeleteAction(["a", "b"]);
-
-    expect(del).toHaveBeenCalledTimes(2);
-    expect(revalidateTag).toHaveBeenCalledTimes(1);
   });
 });

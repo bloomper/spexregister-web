@@ -70,7 +70,6 @@ export const AnalyticsFields = graphql(`
             complete
         }
         operations {
-            usersByState { ...BucketFields }
             usersWithoutSpexare
             spexareWithoutUser
             revisionsByMonth { ...BucketFields }

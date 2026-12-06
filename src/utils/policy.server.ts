@@ -139,19 +139,10 @@ export const Policies = {
     async requireRead(): Promise<AuthzResult> {
       return requireAnyRole(["ADMIN"]);
     },
-    async requireCreate(): Promise<AuthzResult> {
-      return requireAnyRole(["ADMIN"]);
-    },
     async requireUpdate(): Promise<AuthzResult> {
       return requireAnyRole(["ADMIN"]);
     },
-    async requireDelete(): Promise<AuthzResult> {
-      return requireAnyRole(["ADMIN"]);
-    },
     async requireExport(): Promise<AuthzResult> {
-      return requireAnyRole(["ADMIN"]);
-    },
-    async requireImport(): Promise<AuthzResult> {
       return requireAnyRole(["ADMIN"]);
     },
   },

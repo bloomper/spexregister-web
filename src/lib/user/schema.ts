@@ -1,9 +1,7 @@
 import { z } from "zod";
 
+/** Only the spexare link is edited here; the account, its roles and state are managed in Medlemskap. */
 export const userFormSchema = z.object({
-  email: z.email("User.invalidEmailAddress").min(1, "Common.fieldRequired").max(255, "Common.fieldTooLong"),
-  stateId: z.string().min(1, "Common.fieldRequired"),
-  authorityIds: z.array(z.string()).min(1, "Common.fieldRequired"),
   spexareId: z.string().optional().nullable(),
   spexareAutoLink: z.boolean().optional(),
 });
