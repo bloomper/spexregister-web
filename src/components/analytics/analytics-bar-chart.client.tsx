@@ -46,12 +46,12 @@ export function AnalyticsBarChart({
     href: bucketHref(bucket),
   }));
 
-  // The whole category band is the click target, not just the bar: a bar for a small count is a sliver
-  // that is near impossible to hit. Recharts reports the band under the pointer as the active index.
-  const [hovered, setHovered] = React.useState<number | null>(null);
-  const rowAt = (index: unknown) => (index == null ? undefined : data[Number(index)]);
-  const open = (index: unknown) => {
-    const href = rowAt(index)?.href;
+  // The whole row is the click target, not just the bar: a bar for a small count is a sliver that is near
+  // impossible to hit. A transparent background behind each bar spans the row, and Recharts hands the bar's
+  // onClick to it too, with the row's index.
+  const clickable = data.some((row) => row.href);
+  const open = (index: number) => {
+    const href = data[index]?.href;
     if (href) {
       router.push(href);
     }
@@ -81,10 +81,6 @@ export function AnalyticsBarChart({
               layout={isRanked ? "vertical" : "horizontal"}
               margin={isRanked ? { top: 0, right: 48, bottom: 0, left: 0 } : { top: 8, right: 8, bottom: 0, left: 0 }}
               barCategoryGap={isRanked ? 4 : 2}
-              onClick={(state) => open(state.activeIndex)}
-              onMouseMove={(state) => setHovered(state.activeIndex == null ? null : Number(state.activeIndex))}
-              onMouseLeave={() => setHovered(null)}
-              style={{ cursor: rowAt(hovered)?.href ? "pointer" : undefined }}
             >
               <CartesianGrid
                 horizontal={!isRanked}
@@ -135,6 +131,9 @@ export function AnalyticsBarChart({
                 radius={isRanked ? [0, 4, 4, 0] : [4, 4, 0, 0]}
                 fill="var(--color-count)"
                 maxBarSize={MAX_BAR}
+                background={{ fill: "transparent", cursor: clickable ? "pointer" : undefined }}
+                cursor={clickable ? "pointer" : undefined}
+                onClick={(_, index) => open(index)}
               >
                 {isRanked && (
                   <LabelList
