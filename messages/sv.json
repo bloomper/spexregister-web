@@ -274,7 +274,7 @@
     "fileTooLarge": "Filen är för stor. Max filstorlek är 15MB.",
     "general": "Allmänt",
     "history": "Historik",
-    "imageUploadHint": "PNG, JPEG, GIF eller SVG (max 15MB)",
+    "imageUploadHint": "PNG, JPEG, WebP, GIF eller SVG (max 15MB)",
     "insufficientPermissions": "Otillräckliga rättigheter",
     "loadMore": "Ladda fler",
     "lastModifiedAt": "Senast uppdaterad",

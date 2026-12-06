@@ -86,6 +86,21 @@ describe("ImageUpload", () => {
     await waitFor(() => expect(toast.error).toHaveBeenCalledTimes(2));
   });
 
+  it.each([
+    ["photo.webp", "image/webp"],
+    ["animation.gif", "image/gif"],
+  ])("accepts %s", async (name, type) => {
+    const onFileSelect = vi.fn();
+    render(<ImageUpload onFileSelect={onFileSelect} />);
+    await screen.findByText("Common.clickToUpload", { exact: false });
+
+    const file = new File(["x"], name, { type });
+
+    await pick(file);
+    await waitFor(() => expect(onFileSelect).toHaveBeenCalledWith(file));
+    expect(toast.error).not.toHaveBeenCalled();
+  });
+
   it("refuses a file of the wrong type", async () => {
     render(<ImageUpload onFileSelect={vi.fn()} />);
     await screen.findByText("Common.clickToUpload", { exact: false });

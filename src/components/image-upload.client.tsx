@@ -101,6 +101,7 @@ export function ImageUpload({ initialImageUrl, onUpload, onDelete, onFileSelect,
     accept: {
       "image/png": [".png"],
       "image/jpeg": [".jpg", ".jpeg"],
+      "image/webp": [".webp"],
       "image/gif": [".gif"],
       "image/svg+xml": [".svg"],
     },
