@@ -1,7 +1,19 @@
 version: 2
+
+# @bloomper/fgv-web-ui is on GitHub Packages, which wants a token even for public packages. Dependabot can't use the
+# workflows' GITHUB_TOKEN for a package of a personal account, so it reads with a personal access token (classic,
+# read:packages only), the Dependabot secret DEPENDABOT_PACKAGES_TOKEN. The registry for the scope is in .npmrc.
+registries:
+  npm-github:
+    type: npm-registry
+    url: https://npm.pkg.github.com
+    token: ${{secrets.DEPENDABOT_PACKAGES_TOKEN}}
+
 updates:
   - package-ecosystem: "npm"
     directory: "/"
+    registries:
+      - npm-github
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 10
