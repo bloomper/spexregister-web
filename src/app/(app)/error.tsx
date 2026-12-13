@@ -7,7 +7,7 @@ import { Button } from "@bloomper/fgv-web-ui/ui/button";
 /**
  * Shown when a page fails, with a way to try again.
  */
-export default function AppError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
+export default function AppError({ error, retry }: { error: Error & { digest?: string }; retry: () => void }) {
   const t = useTranslations();
 
   useEffect(() => {
@@ -20,7 +20,7 @@ export default function AppError({ error, reset }: { error: Error & { digest?: s
         <h1 className="text-2xl font-bold tracking-tight">{t("Common.errorOccurred")}</h1>
         <p className="text-muted-foreground text-sm">{t("Common.couldNotLoadData")}</p>
         <div className="flex justify-center gap-2 pt-2">
-          <Button onClick={() => reset()}>{t("Common.tryAgain")}</Button>
+          <Button onClick={() => retry()}>{t("Common.tryAgain")}</Button>
           <Button
             variant="outline"
             nativeButton={false}
