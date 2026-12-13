@@ -1,5 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { auth } from "@/auth";
+import { RETURN_TO_HEADER } from "@/utils/auth";
 import { contentSecurityPolicy } from "@/utils/csp";
 
 const AUTH_BASE_PATH = "/api/auth";
@@ -11,6 +12,9 @@ const ACCOUNT_COOKIE = "account_data";
  * Requests to Better Auth itself, prefetches and requests without an account cookie are not refreshed.
  */
 export async function proxy(request: NextRequest) {
+  // The layout reads it to send a login back to this page; set here, never taken from the browser
+  request.headers.set(RETURN_TO_HEADER, `${request.nextUrl.pathname}${request.nextUrl.search}`);
+
   const result = await refresh(request);
 
   // The API routes answer with files and JSON, and set a policy of their own where they need one
@@ -21,7 +25,7 @@ export async function proxy(request: NextRequest) {
 }
 
 async function refresh(request: NextRequest): Promise<NextResponse> {
-  const response = NextResponse.next();
+  const response = NextResponse.next({ request: { headers: request.headers } });
 
   const { pathname } = request.nextUrl;
 

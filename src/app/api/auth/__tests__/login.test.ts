@@ -68,7 +68,7 @@ describe("logging in", () => {
     );
     const { body } = signInSocial.mock.calls[0][0];
     expect(body.additionalParams).toEqual({ ui_locales: "en", prompt: "none" });
-    expect(body.errorCallbackURL).toBe("/api/auth/login-error?silent=1");
+    expect(body.errorCallbackURL).toBe("/api/auth/login-error?silent=1&returnTo=%2F");
     expect(store.set).toHaveBeenCalledWith(
       "sso_checked",
       "1",
@@ -108,5 +108,47 @@ describe("logging in", () => {
     await expect(loginError(request("/api/auth/login-error?error=login_required"))).rejects.toThrow(
       "redirect:/login-error"
     );
+  });
+
+  it("comes back to the page that was opened, after a silent login and after the button", async () => {
+    signInSocial.mockResolvedValue({ url: "https://auth.test/authorize" });
+
+    await expect(login(request("/api/auth/login?silent=1&returnTo=%2Fpages%2F42%3Ftab%3D2"))).rejects.toThrow(
+      "redirect:https://auth.test/authorize"
+    );
+    expect(signInSocial.mock.calls[0][0].body.callbackURL).toBe("/pages/42?tab=2");
+    expect(signInSocial.mock.calls[0][0].body.errorCallbackURL).toBe(
+      "/api/auth/login-error?silent=1&returnTo=%2Fpages%2F42%3Ftab%3D2"
+    );
+
+    await expect(login(request("/api/auth/login?returnTo=%2Fpages%2F42"))).rejects.toThrow("redirect:");
+    expect(signInSocial.mock.calls[1][0].body.callbackURL).toBe("/pages/42");
+  });
+
+  it("never comes back to another site after logging in", async () => {
+    signInSocial.mockResolvedValue({ url: "https://auth.test/authorize" });
+
+    for (const returnTo of [
+      "//evil.example",
+      "https://evil.example/",
+      "/\\evil.example",
+      "/\t/evil.example",
+      "/api/auth/login",
+    ]) {
+      await expect(login(request(`/api/auth/login?returnTo=${encodeURIComponent(returnTo)}`))).rejects.toThrow(
+        "redirect:"
+      );
+    }
+    expect(signInSocial.mock.calls.map(([{ body }]) => body.callbackURL)).toEqual(["/", "/", "/", "/", "/"]);
+  });
+
+  it("goes quietly back to the page when a silent login finds no session, but never to another site", async () => {
+    await expect(
+      loginError(request("/api/auth/login-error?silent=1&returnTo=%2Fpages%2F42&error=login_required"))
+    ).rejects.toThrow(/^redirect:\/pages\/42$/);
+    await expect(
+      loginError(request("/api/auth/login-error?silent=1&returnTo=%2F%2Fevil.example&error=interaction_required"))
+    ).rejects.toThrow(/^redirect:\/$/);
+    expect(console.warn).not.toHaveBeenCalled();
   });
 });
