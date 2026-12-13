@@ -1,6 +1,7 @@
 import { NextRequest } from "next/server";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { returnPath } from "@/utils/auth";
 
 const RETRY_COOKIE = "login_retry";
 const RETRYABLE_ERRORS = new Set(["state_mismatch"]);
@@ -15,7 +16,7 @@ const SILENT_MISSES = new Set([
 ]);
 
 /**
- * Where Better Auth sends failed sign-ins. A silent login that fails goes quietly to the start page, which offers the
+ * Where Better Auth sends failed sign-ins. A silent login that fails goes quietly back to the page, which offers the
  * login button. A state mismatch, as when signing in from an old tab, is retried once; anything else, or a second
  * failure, goes to `/login-error`.
  */
@@ -27,7 +28,7 @@ export const GET = async (req: NextRequest) => {
       console.warn("Silent login failed", { error });
     }
 
-    redirect("/");
+    redirect(returnPath(req.nextUrl.searchParams.get("returnTo")));
   }
 
   const store = await cookies();
