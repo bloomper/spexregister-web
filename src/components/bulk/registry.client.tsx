@@ -13,7 +13,7 @@ import {
   Wrench,
 } from "lucide-react";
 import { Spex, SpexareBulkOperation, Tag, Task, Type, TypeType } from "@/gql/schema";
-import { DataFilter } from "@/components/data-filter";
+import { DataFilter } from "@bloomper/fgv-web-ui/shell/data-filter";
 import { Label } from "@bloomper/fgv-web-ui/ui/label";
 import { Switch } from "@bloomper/fgv-web-ui/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@bloomper/fgv-web-ui/ui/select";

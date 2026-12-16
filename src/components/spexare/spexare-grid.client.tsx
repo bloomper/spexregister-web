@@ -11,7 +11,7 @@ import { getAction } from "@/app/(app)/spexare/actions.server";
 import { DataEmpty } from "@bloomper/fgv-web-ui/shell/data-empty";
 import { CheckCircle2, ChevronDown, Circle, SlidersHorizontal, UserRound, X } from "lucide-react";
 import { cn } from "@/utils/utils";
-import { DataFilter } from "@/components/data-filter";
+import { DataFilter } from "@bloomper/fgv-web-ui/shell/data-filter";
 import { Input } from "@bloomper/fgv-web-ui/ui/input";
 import { useLazyFull } from "@/hooks/use-lazy-full.client";
 import { useSpexareSearch } from "@/components/spexare/use-spexare-search.client";

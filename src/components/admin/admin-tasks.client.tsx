@@ -65,7 +65,7 @@ export function AdminTasks({ jobs: initialJobs }: AdminTasksProps) {
   };
 
   return (
-    <div className="grid gap-4 md:grid-cols-2">
+    <div className="grid gap-4 md:grid-cols-2 2xl:grid-cols-3">
       {jobs.map((status) => (
         <JobCard
           key={status.job}

@@ -44,7 +44,7 @@ export default async function MyProfilePage() {
   }
 
   return (
-    <Page className="mx-auto w-full max-w-6xl">
+    <Page>
       <PageHeader title={t("Common.myProfile")} />
       <div className="mb-8">
         <SpexareCareer activities={(item.activities ?? []).filter((activity): activity is Activity => !!activity)} />

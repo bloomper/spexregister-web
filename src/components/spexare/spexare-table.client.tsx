@@ -26,7 +26,7 @@ import { Input } from "@bloomper/fgv-web-ui/ui/input";
 import Link from "next/link";
 import { useDataTableActions } from "@/hooks/use-data-table-actions.client";
 import { useDeepLinkItem } from "@/hooks/use-deep-link-item.client";
-import { DataFilter } from "@/components/data-filter";
+import { DataFilter } from "@bloomper/fgv-web-ui/shell/data-filter";
 import { DataTableDeleteDialogs } from "@/components/data-table-delete-dialogs.client";
 import { columnHelper } from "@/components/data-table-columns.client";
 import type { DataTableColumnDef } from "@/components/data-table-features";

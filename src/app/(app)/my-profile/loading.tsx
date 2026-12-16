@@ -3,7 +3,7 @@ import { Page } from "@bloomper/fgv-web-ui/shell/page-header";
 
 export default function MyProfileLoading() {
   return (
-    <Page className="mx-auto w-full max-w-6xl">
+    <Page>
       <div className="mb-4 flex flex-col gap-1">
         <Skeleton className="h-8 w-50" />
       </div>

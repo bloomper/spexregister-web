@@ -24,7 +24,7 @@ import { CursorPage } from "@/types/pagination";
 import { useRouter } from "next/navigation";
 import { DataTableSkeleton } from "@/components/data-table-skeleton";
 import { Input } from "@bloomper/fgv-web-ui/ui/input";
-import { DataFilter } from "@/components/data-filter";
+import { DataFilter } from "@bloomper/fgv-web-ui/shell/data-filter";
 import Link from "next/link";
 import {
   Dialog,

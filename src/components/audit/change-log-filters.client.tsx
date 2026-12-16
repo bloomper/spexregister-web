@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import { X } from "lucide-react";
 import { AuditedType, AuditSource } from "@/gql/schema";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@bloomper/fgv-web-ui/ui/select";
-import { DataFilter } from "@/components/data-filter";
+import { DataFilter } from "@bloomper/fgv-web-ui/shell/data-filter";
 import { Button } from "@bloomper/fgv-web-ui/ui/button";
 import { auditTypeLabel, SPEXIPEDIA_TYPES } from "@/utils/audit";
 import { PeriodFilter } from "@/components/audit/period-filter.client";
