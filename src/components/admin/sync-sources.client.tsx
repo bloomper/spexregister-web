@@ -46,7 +46,7 @@ export function SyncSources({ sources: initialSources }: { sources: SyncSourceSt
   };
 
   return (
-    <div className="grid gap-4 md:grid-cols-2">
+    <div className="grid gap-4 md:grid-cols-2 2xl:grid-cols-3">
       {sources.map((source) => (
         <Card key={source.name}>
           <CardHeader>

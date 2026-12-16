@@ -4,7 +4,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Translated } from "@/components/translated.client";
 import { InfiniteScrollFooter } from "@/components/infinite-scroll-footer.client";
-import { DataFilter } from "@/components/data-filter";
+import { DataFilter } from "@bloomper/fgv-web-ui/shell/data-filter";
 
 describe("Translated", () => {
   it("renders the translated message for the given id", () => {
@@ -78,7 +78,7 @@ describe("DataFilter", () => {
 
     expect(screen.getByText("Status")).toBeInTheDocument();
     // Interpolated count is serialised by the next-intl test mock.
-    expect(screen.getByText('Common.selected:{"count":1}')).toBeInTheDocument();
+    expect(screen.getByText('selected:{"count":1}')).toBeInTheDocument();
   });
 
   it("omits the selected count when nothing is selected", () => {
@@ -90,6 +90,6 @@ describe("DataFilter", () => {
         onSelect={vi.fn()}
       />
     );
-    expect(screen.queryByText(/Common.selected/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/selected:/)).not.toBeInTheDocument();
   });
 });
