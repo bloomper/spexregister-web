@@ -9,7 +9,6 @@ import { defineConfig, globalIgnores } from "eslint/config";
 export default defineConfig([
   ...nextVitals,
   ...nextTs,
-  { settings: { react: { version: "19.2.7" } } },
   {
     files: ["**/*.{ts,tsx,mts}"],
     rules: {
