@@ -28,6 +28,7 @@
     "node_modules",
     "vitest.config.mts",
     "vitest.setup.ts",
+    "vitest.setup.dom.ts",
     "eslint.config.mts",
     "test",
     "e2e",
