@@ -11,7 +11,7 @@ const track = vi.hoisted(() => vi.fn());
 
 vi.mock("@/app/(app)/tags/actions.server", () => actions);
 vi.mock("sonner", () => ({ toast }));
-vi.mock("@/utils/umami", () => ({ track }));
+vi.mock("@bloomper/fgv-web-ui/shell/track", () => ({ track }));
 vi.mock("@/components/edit-queue/edit-form-shell.client", () => ({
   EditFormShell: ({ children }: { children?: ReactNode }) => <div>{children}</div>,
 }));

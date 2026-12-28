@@ -8,7 +8,7 @@ import { CursorPageInfo, SpexarePage } from "@/types/pagination";
 import { getPageAction, searchAction } from "@/app/(app)/spexare/actions.server";
 import { appendFacetParams, toAggregationFilters } from "@/utils/utils";
 import { textFilter } from "@/utils/filter";
-import { track } from "@/utils/umami";
+import { track } from "@bloomper/fgv-web-ui/shell/track";
 
 type UseSpexareSearchArgs = {
   mode: "filter" | "search";

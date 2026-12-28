@@ -18,7 +18,7 @@ import {
   DialogTitle,
 } from "@bloomper/fgv-web-ui/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@bloomper/fgv-web-ui/ui/select";
-import { track } from "@/utils/umami";
+import { track } from "@bloomper/fgv-web-ui/shell/track";
 
 interface ImportButtonProps {
   importAction: (type: ImpexType, file: File) => Promise<JobReference>;

@@ -5,7 +5,7 @@ import { SavedSearchBar } from "@/components/spexare/saved-search-bar.client";
 import * as actions from "@/app/(app)/spexare/search/actions.server";
 import type { SavedSearch } from "@/gql/schema";
 import { toast } from "sonner";
-import { track } from "@/utils/umami";
+import { track } from "@bloomper/fgv-web-ui/shell/track";
 
 const router = vi.hoisted(() => ({ refresh: vi.fn(), push: vi.fn() }));
 
@@ -16,7 +16,7 @@ vi.mock("@/app/(app)/spexare/search/actions.server", () => ({
   updateSavedSearchAction: vi.fn(),
 }));
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn(), message: vi.fn() } }));
-vi.mock("@/utils/umami", () => ({ track: vi.fn() }));
+vi.mock("@bloomper/fgv-web-ui/shell/track", () => ({ track: vi.fn() }));
 
 const searches = [
   { id: "s1", name: "Kalas 2020", query: "q=kalas" },

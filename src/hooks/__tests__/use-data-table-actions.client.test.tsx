@@ -15,7 +15,7 @@ vi.mock("sonner", () => ({
 }));
 
 const track = vi.fn();
-vi.mock("@/utils/umami", () => ({ track: (...a: unknown[]) => track(...a) }));
+vi.mock("@bloomper/fgv-web-ui/shell/track", () => ({ track: (...a: unknown[]) => track(...a) }));
 
 type Row = { id: string };
 

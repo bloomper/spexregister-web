@@ -1,13 +1,6 @@
-import { type ClassValue, clsx } from "clsx";
-import { twMerge } from "tailwind-merge";
 import { format, parseISO } from "date-fns";
 
-/**
- * Joins class names, letting later Tailwind classes override earlier ones.
- */
-export function cn(...inputs: ClassValue[]) {
-  return twMerge(clsx(inputs));
-}
+export { cn } from "@bloomper/fgv-web-ui/utils";
 
 /**
  * An ISO date as yyyy-MM-dd, or an empty string when it cannot be read.

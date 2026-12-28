@@ -7,7 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { DataFilter } from "@bloomper/fgv-web-ui/shell/data-filter";
 import { Button } from "@bloomper/fgv-web-ui/ui/button";
 import { auditTypeLabel, SPEXIPEDIA_TYPES } from "@/utils/audit";
-import { PeriodFilter } from "@/components/audit/period-filter.client";
+import { PeriodFilter } from "@bloomper/fgv-web-ui/shell/period-filter";
 
 export const ALL_TYPES = "ALL";
 

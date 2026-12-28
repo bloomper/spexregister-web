@@ -163,7 +163,7 @@ describe("ChangeLogTable", () => {
     );
     await userEvent.keyboard("{Escape}");
 
-    await userEvent.click(screen.getByRole("button", { name: /^Audit.period/ }));
+    await userEvent.click(screen.getByRole("button", { name: /^audit.period/ }));
     // The calendar opens on this month: the 1st (from then until today), then the 1st again as the last day, which closes it
     const month = new Date().toISOString().slice(0, 7);
     const day = (text: string) =>
@@ -185,8 +185,8 @@ describe("ChangeLogTable", () => {
       })
     );
     await settled();
-    await userEvent.click(screen.getByRole("button", { name: /^Audit.period/ }));
-    await userEvent.click(screen.getAllByRole("button", { name: "Common.reset" }).at(-1)!);
+    await userEvent.click(screen.getByRole("button", { name: /^audit.period/ }));
+    await userEvent.click(screen.getAllByRole("button", { name: "reset" }).at(-1)!);
     await userEvent.keyboard("{Escape}");
 
     await userEvent.click(screen.getAllByRole("button", { name: /Common.reset/ })[0]);

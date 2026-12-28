@@ -27,7 +27,7 @@ import {
 import { type EditQueueOptions, getEditQueueOptions } from "@/app/(app)/edit-queue/actions.server";
 import { emitDataRefresh } from "@/hooks/use-data-refresh.client";
 import { RefreshContext } from "@/hooks/use-refresh.client";
-import { track } from "@/utils/umami";
+import { track } from "@bloomper/fgv-web-ui/shell/track";
 
 const EMPTY_OPTIONS: EditQueueOptions = {
   types: [],

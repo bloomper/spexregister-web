@@ -4,11 +4,11 @@ import userEvent from "@testing-library/user-event";
 import { ImportButton } from "@/components/impex/import-button.client";
 import { ImpexType } from "@/gql/schema";
 import { toast } from "sonner";
-import { track } from "@/utils/umami";
+import { track } from "@bloomper/fgv-web-ui/shell/track";
 import { useJobTracker } from "@/hooks/use-job-tracker.client";
 
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn(), info: vi.fn() } }));
-vi.mock("@/utils/umami", () => ({ track: vi.fn() }));
+vi.mock("@bloomper/fgv-web-ui/shell/track", () => ({ track: vi.fn() }));
 vi.mock("@/hooks/use-job-tracker.client", () => ({ useJobTracker: vi.fn() }));
 
 const xlsx = () =>

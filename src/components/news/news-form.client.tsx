@@ -11,7 +11,7 @@ import { toast } from "sonner";
 import { createAction, updateAction } from "@/app/(app)/news/actions.server";
 import { Button } from "@bloomper/fgv-web-ui/ui/button";
 import { Input } from "@bloomper/fgv-web-ui/ui/input";
-import { DatePicker } from "@/components/date-picker.client";
+import { DatePicker } from "@bloomper/fgv-web-ui/shell/date-picker";
 import { Textarea } from "@bloomper/fgv-web-ui/ui/textarea";
 import { SheetClose, SheetFooter } from "@bloomper/fgv-web-ui/ui/sheet";
 import { Field, FieldContent, FieldError, FieldLabel } from "@bloomper/fgv-web-ui/ui/field";

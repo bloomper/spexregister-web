@@ -15,7 +15,7 @@ const ready = vi.hoisted(() => Object.assign(Promise.resolve(), { status: "fulfi
 vi.mock("@/app/(app)/news/actions.server", () => newsActions);
 vi.mock("next/cache", () => ({ io: () => ready }));
 vi.mock("sonner", () => ({ toast }));
-vi.mock("@/utils/umami", () => ({ track }));
+vi.mock("@bloomper/fgv-web-ui/shell/track", () => ({ track }));
 vi.mock("@/components/edit-queue/edit-form-shell.client", () => ({
   EditFormShell: ({ children }: { children?: ReactNode }) => <div>{children}</div>,
 }));

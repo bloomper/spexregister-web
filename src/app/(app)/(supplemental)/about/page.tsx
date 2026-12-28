@@ -1,5 +1,5 @@
 import { connection } from "next/server";
-import { AboutPage } from "@/components/about-page.client";
+import { AboutPage } from "@bloomper/fgv-web-ui/shell/about-page";
 
 /**
  * About Spexregister, with the address for feedback.

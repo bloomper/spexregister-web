@@ -4,13 +4,13 @@ import userEvent from "@testing-library/user-event";
 import { RestoreDialog, type RestoreActions } from "@/components/audit/restore-dialog.client";
 import { AuditedType, type RestorePreview } from "@/gql/schema";
 import { toast } from "sonner";
-import { track } from "@/utils/umami";
+import { track } from "@bloomper/fgv-web-ui/shell/track";
 
 const router = vi.hoisted(() => ({ refresh: vi.fn() }));
 
 vi.mock("next/navigation", () => ({ useRouter: () => router }));
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
-vi.mock("@/utils/umami", () => ({ track: vi.fn() }));
+vi.mock("@bloomper/fgv-web-ui/shell/track", () => ({ track: vi.fn() }));
 
 const preview = {
   entries: [{ action: "UPDATE" }, { action: "CREATE" }, { action: "DELETE" }, { action: "UPDATE" }],
