@@ -16,7 +16,7 @@ import {
 } from "@bloomper/fgv-web-ui/ui/dropdown-menu";
 import { useJobTracker } from "@/hooks/use-job-tracker.client";
 import { useTranslations } from "next-intl";
-import { track } from "@/utils/umami";
+import { track } from "@bloomper/fgv-web-ui/shell/track";
 
 type ExportAction = (ids: string[] | null, filter: string | null, type: ImpexType) => Promise<JobReference>;
 type ExportActionWithReportType = (

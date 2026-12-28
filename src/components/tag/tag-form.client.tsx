@@ -16,7 +16,7 @@ import { translateError } from "@/utils/utils";
 import { ScrollArea } from "@bloomper/fgv-web-ui/ui/scroll-area";
 import { EditFormShell } from "@/components/edit-queue/edit-form-shell.client";
 import { useReportEditQueueFormState } from "@/components/edit-queue/edit-queue-form-state.client";
-import { track } from "@/utils/umami";
+import { track } from "@bloomper/fgv-web-ui/shell/track";
 
 interface TagFormProps {
   item?: Tag;

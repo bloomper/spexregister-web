@@ -1,13 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
-  appendLogoutParams,
   extractRolesFromClaims,
   isAdmin,
   isAdminOrEditor,
   isEditor,
   isUser,
   loginHref,
-  normalizeTheme,
   returnPath,
   silentLoginHref,
 } from "@/utils/auth";
@@ -58,46 +56,6 @@ describe("extractRolesFromClaims", () => {
 
   it("de-duplicates roles", () => {
     expect(extractRolesFromClaims(claimsWith(["ADMIN", "admin", "ADMIN"]))).toEqual(["ADMIN"]);
-  });
-});
-
-describe("normalizeTheme", () => {
-  it("accepts the three valid themes", () => {
-    expect(normalizeTheme("light")).toBe("light");
-    expect(normalizeTheme("dark")).toBe("dark");
-    expect(normalizeTheme("system")).toBe("system");
-  });
-
-  it("returns undefined for anything else", () => {
-    expect(normalizeTheme("blue")).toBeUndefined();
-    expect(normalizeTheme(undefined)).toBeUndefined();
-    expect(normalizeTheme("")).toBeUndefined();
-  });
-});
-
-describe("appendLogoutParams", () => {
-  const endSession = "https://kc.example/realms/r/protocol/openid-connect/logout";
-
-  it("returns the URL untouched when there is nothing to append", () => {
-    expect(appendLogoutParams(endSession)).toBe(endSession);
-  });
-
-  it("appends locale and theme", () => {
-    const url = new URL(appendLogoutParams(endSession, "sv", "dark"));
-
-    expect(url.searchParams.get("ui_locales")).toBe("sv");
-    expect(url.searchParams.get("theme")).toBe("dark");
-  });
-
-  it("preserves the params Better Auth already put on the URL", () => {
-    const withHint = `${endSession}?id_token_hint=abc&post_logout_redirect_uri=https%3A%2F%2Fapp.example`;
-
-    const url = new URL(appendLogoutParams(withHint, "en"));
-
-    expect(url.searchParams.get("id_token_hint")).toBe("abc");
-    expect(url.searchParams.get("post_logout_redirect_uri")).toBe("https://app.example");
-    expect(url.searchParams.get("ui_locales")).toBe("en");
-    expect(url.searchParams.get("theme")).toBeNull();
   });
 });
 

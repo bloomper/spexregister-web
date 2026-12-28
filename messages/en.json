@@ -1,10 +1,6 @@
 {
   "About": {
-    "behindTheScenes": "Behind the scenes",
     "description": "This application is provided by FGV as a service to all our members. It offers a comprehensive way to search for everyone who has been active in Chalmersspexet since its very beginning in 1948.",
-    "feedback": "Give us feedback",
-    "feedbackAction": "Send an email",
-    "feedbackDescription": "We value your feedback. Do you have suggestions for improvements or did you find a bug? Please reach out to us at {email}.",
     "heading": "About the register",
     "title": "About"
   },
@@ -193,7 +189,6 @@
     "origin": "Origin",
     "from": "From",
     "to": "To",
-    "period": "Period",
     "whatChanged": "What changed",
     "matchCount": "{count, plural, =0 {No changes} =1 {# change} other {# changes}}",
     "partOfEdit": "Part of an edit to {type} “{label}”",
@@ -232,10 +227,7 @@
       "USER": "User",
       "TYPE": "Type",
       "PERMISSION_GRANT": "Permission grant"
-    },
-    "untilNow": "today",
-    "pickStart": "Pick the first day.",
-    "pickEnd": "Pick the last day, or close to see up to today."
+    }
   },
   "Common": {
     "revisionTypes": {
@@ -278,13 +270,10 @@
     "lastModifiedAt": "Last modified at",
     "lastModifiedBy": "Last modified by",
     "loading": "Loading…",
-    "loggedOut": "You have been logged out.",
     "login": "Log in",
     "loginFailed": "Could not log in. Please try again.",
-    "logout": "Log out",
     "manage": "Manage",
     "me": "You",
-    "myFgvAccount": "My FGV account",
     "myProfile": "My profile",
     "no": "No",
     "noDataDescription": "Couldn't find any data at the moment. Please check back later.",
@@ -314,25 +303,7 @@
     "uploadSuccess": "Upload successful",
     "yes": "Yes",
     "deletePurge": "Also delete all history",
-    "deletePurgeDescription": "Removes every earlier version from the change log so that nothing about the person remains. This cannot be undone.",
-    "chooseDate": "Pick a date",
-    "clearDate": "Clear date",
-    "validation": {
-      "valueMissing": "Please fill in this field.",
-      "selectMissing": "Please select an option.",
-      "checkboxMissing": "Please tick this box to continue.",
-      "fileMissing": "Please choose a file.",
-      "email": "Please enter a valid email address.",
-      "url": "Please enter a valid web address.",
-      "number": "Please enter a number.",
-      "format": "Please enter a value in the right format.",
-      "patternWithHint": "Please enter a value in the right format: {hint}",
-      "tooShort": "Please enter at least {min} characters.",
-      "tooLong": "Please enter at most {max} characters.",
-      "rangeUnderflow": "The value must be at least {min}.",
-      "rangeOverflow": "The value must be at most {max}.",
-      "step": "Please enter a valid value."
-    }
+    "deletePurgeDescription": "Removes every earlier version from the change log so that nothing about the person remains. This cannot be undone."
   },
   "CommandPalette": {
     "title": "Command palette",
@@ -760,11 +731,7 @@
     "toggles": "Toggles"
   },
   "Support": {
-    "contact": "Contact Support",
-    "contactAction": "Send a support request",
-    "contactDescription": "Please describe your issue or the faulty data as clearly as possible. Reach out to us at {email}.",
     "description": "Found a technical bug, having trouble logging in, or noticed incorrect data in the register? We are here to help you get it sorted.",
-    "heading": "How can we help?",
     "title": "Support"
   },
   "Tag": {

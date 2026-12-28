@@ -20,7 +20,7 @@ import { Button } from "@bloomper/fgv-web-ui/ui/button";
 import { Label } from "@bloomper/fgv-web-ui/ui/label";
 import { Switch } from "@bloomper/fgv-web-ui/ui/switch";
 import { AuditedType, RestorePreview, RestoreResult } from "@/gql/schema";
-import { track } from "@/utils/umami";
+import { track } from "@bloomper/fgv-web-ui/shell/track";
 
 const CASCADING_TYPES: AuditedType[] = [AuditedType.Spexare, AuditedType.Activity, AuditedType.TaskActivity];
 

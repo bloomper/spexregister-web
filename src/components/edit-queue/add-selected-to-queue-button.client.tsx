@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import { ClipboardPen } from "lucide-react";
 import { Button } from "@bloomper/fgv-web-ui/ui/button";
 import { type EntityType, useEditQueue } from "@/components/edit-queue/edit-queue-provider.client";
-import { track } from "@/utils/umami";
+import { track } from "@bloomper/fgv-web-ui/shell/track";
 
 /**
  * Adds a table's selected rows to the edit queue.

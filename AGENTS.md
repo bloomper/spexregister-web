@@ -72,6 +72,10 @@ The theme, the shadcn components and the application shell come from `@bloomper/
 - The shell's texts live in the package under `FgvUi`; `withFgvMessages` adds them wherever messages are loaded
   (`src/i18n/request.ts`, `src/app/layout.tsx`, `changeLocale` in `src/app/provider.client.tsx`), and
   `FgvShellProvider` there hands the shell `changeLocale` and Umami's `track`.
+- What every application does alike is the package's too, never a local copy: `AppProvider` (wrapped in
+  `src/app/provider.client.tsx`), `NavUser`, `LogoutButton`, the About, Support and error pages, `FormValidation`,
+  `DatePicker`, `FileInput`, `SubmitButton`, `PeriodFilter`, and in `server/` Umami, Gravatar and the login-error
+  route. The package's README lists them. Roles, sessions and the GraphQL client are the application's own.
 - Installing needs a token, even locally: `.npmrc` reads `NODE_AUTH_TOKEN` (a token with `read:packages`). CI uses
   `GITHUB_TOKEN`, and the image build gets it as the `npm_token` build secret.
 - Vitest inlines the package (`server.deps.inline`) so the mocks in the setup file reach it.
@@ -324,11 +328,11 @@ shared network). Browsers never talk to it: `src/app/stats/` serves the tracker 
 behind Cloudflare Access. The tracker sends events without cookies unless `data-fetch-credentials="same-origin"`
 is set, and Access on staging's `WEB_HOST` then redirects them to its login page, which CSP blocks. The forwarder
 must pass the browser's IP (`cf-connecting-ip`) and user agent, or every
-visit looks like one visitor from the server. `src/components/umami.tsx` renders nothing unless `UMAMI_URL` and
+visit looks like one visitor from the server. `@bloomper/fgv-web-ui/server/umami` renders nothing unless `UMAMI_URL` and
 `UMAMI_WEBSITE_ID` are both set, and sets `data-exclude-search` — query strings carry searches with names and
 personnummer, so keep it.
 
-Custom events go through `track()` (`src/utils/umami.ts`), a no-op when the tracker isn't loaded. Umami records the
+Custom events go through `track()` (`@bloomper/fgv-web-ui/shell/track`), a no-op when the tracker isn't loaded. Umami records the
 page path with every event, so don't repeat it. Event data is enum values, counts and booleans only — never names,
 personnummer, record ids or typed text; Umami cannot remove a single field afterwards. `data-performance` sends Web
 Vitals through the same `/api/send` forwarder. Replays and heatmaps would need Umami's `recorder.js` and

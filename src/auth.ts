@@ -3,7 +3,7 @@ import "server-only";
 import { betterAuth } from "better-auth";
 import { genericOAuth, type GenericOAuthUserInfo, keycloak } from "better-auth/plugins/generic-oauth";
 import { nextCookies } from "better-auth/next-js";
-import { resolveGravatarImage } from "@/lib/gravatar.server";
+import { resolveGravatarImage } from "@bloomper/fgv-web-ui/server/gravatar";
 
 const appUrl = process.env.BETTER_AUTH_URL;
 

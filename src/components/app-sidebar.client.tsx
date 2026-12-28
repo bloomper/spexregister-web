@@ -17,11 +17,14 @@ import {
 
 import { NavMain, type NavItem } from "@bloomper/fgv-web-ui/shell/nav-main";
 import { NavSecondary, SidebarBrand } from "@bloomper/fgv-web-ui/shell/sidebar-parts";
-import { NavUser } from "@/components/nav-user.client";
+import { NavUser } from "@bloomper/fgv-web-ui/shell/nav-user";
+import { useSession } from "@/lib/auth-client";
 import { Sidebar, SidebarContent, SidebarFooter, useSidebar } from "@bloomper/fgv-web-ui/ui/sidebar";
 import { Role } from "@/types/auth";
 import { isAdmin, isAdminOrEditor } from "@/utils/auth";
+import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { DropdownMenuItem } from "@bloomper/fgv-web-ui/ui/dropdown-menu";
 import { useTranslations } from "next-intl";
 import { Spexare } from "@/gql/schema";
 import { useIsClient } from "@bloomper/fgv-web-ui/hooks/use-is-client";
@@ -42,6 +45,7 @@ export function AppSidebar({ roles, spexare, accountUrl, ...props }: AppSidebarP
   const pathname = usePathname();
   const t = useTranslations();
   const isClient = useIsClient();
+  const { data: session } = useSession();
   const { isMobile, setOpenMobile } = useSidebar();
 
   const closeOnNavigate = (event: React.MouseEvent) => {
@@ -186,9 +190,24 @@ export function AppSidebar({ roles, spexare, accountUrl, ...props }: AppSidebarP
       <SidebarFooter onClickCapture={closeOnNavigate}>
         {isClient && (
           <NavUser
-            spexare={spexare}
             accountUrl={accountUrl}
-          />
+            user={session?.user}
+            loading={spexare === undefined}
+          >
+            {spexare && (
+              <DropdownMenuItem
+                render={
+                  <Link
+                    href="/my-profile"
+                    className="flex w-full items-center gap-2"
+                  />
+                }
+              >
+                <UserRound className="size-4" />
+                <span>{t("Common.myProfile")}</span>
+              </DropdownMenuItem>
+            )}
+          </NavUser>
         )}
       </SidebarFooter>
     </Sidebar>

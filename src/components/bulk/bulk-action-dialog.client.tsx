@@ -19,7 +19,7 @@ import { ScrollArea } from "@bloomper/fgv-web-ui/ui/scroll-area";
 import { Separator } from "@bloomper/fgv-web-ui/ui/separator";
 import { BulkResult, SpexareBulkInput, SpexareBulkOperation } from "@/gql/schema";
 import { BulkOptions, BulkPayload, findBulkOperation } from "@/components/bulk/registry.client";
-import { track } from "@/utils/umami";
+import { track } from "@bloomper/fgv-web-ui/shell/track";
 
 export type BulkActions = {
   preview: (input: SpexareBulkInput) => Promise<BulkResult>;

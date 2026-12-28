@@ -1,5 +1,5 @@
 import { connection } from "next/server";
-import { SupportPage } from "@/components/support-page.client";
+import { SupportPage } from "@bloomper/fgv-web-ui/shell/support-page";
 
 /**
  * How to get help with Spexregister, with the address for support.

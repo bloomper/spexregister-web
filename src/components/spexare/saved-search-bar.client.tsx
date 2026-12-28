@@ -16,7 +16,7 @@ import {
   deleteSavedSearchAction,
   updateSavedSearchAction,
 } from "@/app/(app)/spexare/search/actions.server";
-import { track } from "@/utils/umami";
+import { track } from "@bloomper/fgv-web-ui/shell/track";
 
 const currentQuery = () => window.location.search.replace(/^\?/, "");
 

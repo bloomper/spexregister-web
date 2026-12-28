@@ -6,7 +6,7 @@ import Provider from "@/app/provider.client";
 import React, { Suspense } from "react";
 import { normalizeLocale } from "@/utils/utils.server";
 import { Spinner } from "@bloomper/fgv-web-ui/ui/spinner";
-import { Umami } from "@/components/umami";
+import { Umami } from "@bloomper/fgv-web-ui/server/umami";
 import { withFgvMessages } from "@bloomper/fgv-web-ui/messages";
 import enMessages from "../../messages/en.json";
 import svMessages from "../../messages/sv.json";

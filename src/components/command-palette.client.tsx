@@ -25,7 +25,7 @@ import { useRoles } from "@/components/roles-provider.client";
 import { isAdmin, isAdminOrEditor } from "@/utils/auth";
 import { getMineAction } from "@/app/(app)/spexare/actions.server";
 import { Spexare } from "@/gql/schema";
-import { track } from "@/utils/umami";
+import { track } from "@bloomper/fgv-web-ui/shell/track";
 
 type PaletteEntry = {
   id: string;

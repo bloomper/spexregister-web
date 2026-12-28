@@ -12,7 +12,7 @@ import { cn, today, translateError } from "@/utils/utils";
 import { Checkbox } from "@bloomper/fgv-web-ui/ui/checkbox";
 import { ImageUpload } from "@/components/image-upload.client";
 import { Textarea } from "@bloomper/fgv-web-ui/ui/textarea";
-import { DatePicker } from "@/components/date-picker.client";
+import { DatePicker } from "@bloomper/fgv-web-ui/shell/date-picker";
 
 type SpexareGeneralFieldsProps = {
   onSubmit: FormEventHandler<HTMLFormElement>;
