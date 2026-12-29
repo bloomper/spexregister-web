@@ -10,6 +10,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@bloomper/fgv-web-ui/u
 import { ActivityTimeline } from "@/components/spexare/activity/activity-timeline.client";
 import { SpexareCareer } from "@/components/spexare/spexare-career.client";
 import { AggregateAuditTrail } from "@/components/audit/aggregate-audit-trail.client";
+import { OwnRecordProvider } from "@/components/audit/history-access.client";
 import { DialogDescription, DialogHeader, DialogTitle } from "@bloomper/fgv-web-ui/ui/dialog";
 import {
   AddressesSection,
@@ -34,7 +35,7 @@ export function SpexareView({ spexare, countries, showAudit, isMe, onRestored, i
   const t = useTranslations();
 
   return (
-    <>
+    <OwnRecordProvider isMe={Boolean(isMe)}>
       <div className="bg-muted relative aspect-video max-h-48 w-full border-b sm:max-h-none">
         {spexare.imageUrl ? (
           <Image
@@ -207,6 +208,6 @@ export function SpexareView({ spexare, countries, showAudit, isMe, onRestored, i
           </TabsContent>
         </Tabs>
       </div>
-    </>
+    </OwnRecordProvider>
   );
 }

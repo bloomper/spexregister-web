@@ -193,6 +193,10 @@ RESTORE | SYSTEM | MCP`), `operation` and a free-text `comment` on `revinfo`. Th
   Images themselves live in their own `image` table: an owner's `image` / `poster` / `logo` is a lazy
   `@AuditedBinary` association, and replacing an image creates a new row, so the change is still a
   binary change on the owner's own revision and a list page never loads the bytes.
+- **History is not for everyone who may read the record**, since it also holds what was removed: editors and
+  administrators read it, a user only their own spexare's, not their partner's. `AuditTrail` shows nothing and asks for
+  nothing otherwise; a view or form of a spexare tells it whose record it is with `OwnRecordProvider`
+  (`src/components/audit/history-access.client.tsx`), and `requireHistory` guards the server actions.
 - **Deep links**: `auditEntityHref` (`src/utils/audit.ts`) maps an audit target to
   `/<route>?open=<id>` plus `&tab=` for the spexare view. Pages read it with `useDeepLink` /
   `useDeepLinkItem` (`src/hooks/use-deep-link-item.client.ts`). Two things this depends on: every

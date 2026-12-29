@@ -11,6 +11,7 @@ type SpexareEditSheetProps = {
   onClose: () => void;
   full: Spexare | null;
   isLoading: boolean;
+  isMe?: boolean;
   onSuccess: () => void;
   onChange: () => void;
   types: Type[];
@@ -27,6 +28,7 @@ export function SpexareEditSheet({
   onClose,
   full,
   isLoading,
+  isMe,
   onSuccess,
   onChange,
   types,
@@ -55,6 +57,7 @@ export function SpexareEditSheet({
       ) : full ? (
         <RefreshContext value={onChange}>
           <SpexareForm
+            isMe={isMe}
             types={types}
             countries={countries}
             tags={tags}

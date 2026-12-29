@@ -2,9 +2,10 @@ import { describe, expect, it, vi } from "vitest";
 import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { AuditTrail } from "@/components/data-audit-trail.client";
+import { OwnRecordProvider } from "@/components/audit/history-access.client";
 import { AuditedType, Revision, RevisionType } from "@/gql/schema";
 
-const roles = vi.hoisted(() => ({ current: [] as string[] }));
+const roles = vi.hoisted(() => ({ current: ["EDITOR"] as string[] }));
 vi.mock("@/components/roles-provider.client", () => ({ useRoles: () => roles.current }));
 const restoreProps = vi.hoisted(() => ({ current: [] as Record<string, unknown>[] }));
 vi.mock("@/components/audit/restore-dialog.client", () => ({
@@ -34,6 +35,38 @@ const revision = (overrides: Partial<Revision> = {}): Revision =>
   }) as Revision;
 
 describe("AuditTrail", () => {
+  it("asks for no history and shows none to a user looking at another record", async () => {
+    roles.current = ["USER"];
+    const fetchAction = vi.fn().mockResolvedValue([revision()]);
+    const { container } = render(
+      <OwnRecordProvider isMe={false}>
+        <AuditTrail
+          id="1"
+          fetchAction={fetchAction}
+        />
+      </OwnRecordProvider>
+    );
+
+    expect(container).toBeEmptyDOMElement();
+    expect(fetchAction).not.toHaveBeenCalled();
+    roles.current = ["EDITOR"];
+  });
+
+  it("shows a user the history of their own record", async () => {
+    roles.current = ["USER"];
+    render(
+      <OwnRecordProvider isMe>
+        <AuditTrail
+          id="1"
+          fetchAction={vi.fn().mockResolvedValue([revision()])}
+        />
+      </OwnRecordProvider>
+    );
+
+    expect(await screen.findByRole("button", { name: /Common.history/ })).toBeInTheDocument();
+    roles.current = ["EDITOR"];
+  });
+
   it("loads the revisions and renders them collapsed", async () => {
     const fetchAction = vi.fn().mockResolvedValue([revision()]);
     render(
@@ -165,7 +198,7 @@ describe("AuditTrail binary changes", () => {
     } as Partial<Revision>);
 
   it("addresses the thumbnail at the timeline's entity, which is what grants access", async () => {
-    roles.current = [];
+    roles.current = ["EDITOR"];
     const captured: Record<string, unknown>[] = [];
     capture.current = captured;
     const fetchAction = vi.fn().mockResolvedValue([
@@ -200,7 +233,7 @@ describe("AuditTrail binary changes", () => {
   });
 
   it("shows a thumbnail for the value a binary field became", async () => {
-    roles.current = [];
+    roles.current = ["EDITOR"];
     const fetchAction = vi.fn().mockResolvedValue([binary()]);
     render(
       <AuditTrail
@@ -216,7 +249,7 @@ describe("AuditTrail binary changes", () => {
   });
 
   it("shows both sides once the field has an earlier revision", async () => {
-    roles.current = [];
+    roles.current = ["EDITOR"];
     const fetchAction = vi.fn().mockResolvedValue([
       binary({
         revision: 5,
@@ -339,7 +372,7 @@ describe("AuditTrail across several entities", () => {
   ];
 
   it("renders entities that share a revision as separate entries", async () => {
-    roles.current = [];
+    roles.current = ["EDITOR"];
     const fetchAction = vi.fn().mockResolvedValue(sharedRevision());
     render(
       <AuditTrail
@@ -354,7 +387,7 @@ describe("AuditTrail across several entities", () => {
   });
 
   it("expands only the entry that was clicked", async () => {
-    roles.current = [];
+    roles.current = ["EDITOR"];
     const fetchAction = vi.fn().mockResolvedValue(sharedRevision());
     render(
       <AuditTrail
@@ -373,7 +406,7 @@ describe("AuditTrail across several entities", () => {
 
 describe("AuditTrail entity labelling and filtering", () => {
   it("names the entity when the timeline covers more than one", async () => {
-    roles.current = [];
+    roles.current = ["EDITOR"];
     const fetchAction = vi
       .fn()
       .mockResolvedValue([
@@ -394,7 +427,7 @@ describe("AuditTrail entity labelling and filtering", () => {
   });
 
   it("leaves the label out when the timeline is about a single entity", async () => {
-    roles.current = [];
+    roles.current = ["EDITOR"];
     const fetchAction = vi
       .fn()
       .mockResolvedValue([
@@ -414,7 +447,7 @@ describe("AuditTrail entity labelling and filtering", () => {
   });
 
   it("narrows the timeline to the requested fields", async () => {
-    roles.current = [];
+    roles.current = ["EDITOR"];
     const fetchAction = vi.fn().mockResolvedValue([
       revision({
         revision: 3,

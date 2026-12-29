@@ -51,6 +51,7 @@ export default async function MyProfilePage() {
       </div>
       <SpexareForm
         mode="page"
+        isMe
         item={item}
         types={types}
         countries={countries}

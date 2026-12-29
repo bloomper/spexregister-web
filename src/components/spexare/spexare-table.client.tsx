@@ -333,6 +333,7 @@ export function SpexareTable({
         onClose={() => setEditItem(null)}
         full={editFullItem}
         isLoading={isEditLoading}
+        isMe={editFullItem?.id === currentSpexareId}
         onSuccess={() => {
           setEditItem(null);
           setFilterQuery("");

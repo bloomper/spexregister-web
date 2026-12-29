@@ -1,4 +1,5 @@
 import { expect, test } from "./fixtures";
+import { MOCK_PORT } from "./constants";
 
 test("the history of a tag lists its revisions and their field changes", async ({ page }) => {
   await page.goto("/tags/manage");
@@ -92,4 +93,26 @@ test("an audit event links straight to the record it changed", async ({ page }) 
 
   await expect(page).toHaveURL(/\/spexare\?open=1&tab=addresses/);
   await expect(page.locator('[data-slot="dialog-content"]').getByText("Ada Lovelace").first()).toBeVisible();
+});
+
+test("an editor sees a spexare's history", async ({ page }) => {
+  await page.goto("/spexare?open=1&tab=general");
+
+  await expect(page.locator('[data-slot="dialog-content"]').getByRole("button", { name: "Historik" })).toBeVisible();
+});
+
+test.describe("for a user", () => {
+  test.use({ storageState: { cookies: [], origins: [] } });
+
+  test("another spexare's history is not shown", async ({ page, request }) => {
+    await request.post(`http://localhost:${MOCK_PORT}/__roles`, { data: { roles: ["USER"] } });
+    await page.goto("/api/auth/login");
+    await page.goto("/spexare?open=1&tab=general");
+
+    const dialog = page.locator('[data-slot="dialog-content"]');
+
+    await expect(dialog.getByRole("tab", { name: "Allmänt" })).toBeVisible();
+    await expect(dialog.getByText("Ada Lovelace").first()).toBeVisible();
+    await expect(dialog.getByRole("button", { name: "Historik" })).toHaveCount(0);
+  });
 });

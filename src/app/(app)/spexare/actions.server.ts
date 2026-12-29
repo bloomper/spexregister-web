@@ -23,6 +23,7 @@ import {
 } from "@/lib/spexare";
 import { getRelatedRevisions, getRestorePreview, restore } from "@/lib/audit/audit.server";
 import { revalidateTag } from "next/cache";
+import type { AuthzResult } from "@/types/auth";
 import {
   AggregationFilterInput,
   AuditedType,
@@ -523,16 +524,37 @@ export async function deleteActorAction(
   });
 }
 
+/**
+ * A spexare's history is for editors and administrators, and for a user when it is their own; not their partner's.
+ */
+async function requireHistory(id: string): Promise<AuthzResult> {
+  const editor = await Policies.audit.requireRead();
+
+  if (editor.ok) {
+    return editor;
+  }
+
+  const reader = await Policies.spexare.requireRead();
+
+  return reader.ok && (await getMine())?.id !== id ? editor : reader;
+}
+
 export async function getRevisionsAction(id: string) {
-  return withPolicyAction(Policies.spexare.requireRead, async () => {
-    return revisions(id);
-  });
+  return withPolicyAction(
+    () => requireHistory(id),
+    async () => {
+      return revisions(id);
+    }
+  );
 }
 
 export async function getRelatedTypeRevisionsAction(id: string, relatedType: AuditedType) {
-  return withPolicyAction(Policies.spexare.requireRead, async () => {
-    return getRelatedRevisions(AuditedType.Spexare, id, relatedType);
-  });
+  return withPolicyAction(
+    () => requireHistory(id),
+    async () => {
+      return getRelatedRevisions(AuditedType.Spexare, id, relatedType);
+    }
+  );
 }
 
 export async function getRestorePreviewAction(type: AuditedType, id: string, revision: number, cascade: boolean) {
