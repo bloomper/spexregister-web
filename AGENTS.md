@@ -315,6 +315,9 @@ one with `maintenanceJobRun`, which returns false when it is already running. Th
 `MaintenanceJob` value on the server and an `Admin.jobs.<JOB>` title and description here. Revival, Spexflix and Spexify
 have the same query and mutation in their own `maintenance` packages.
 
+`/admin/maintenance/unlinked-actors` lists the actors the linking after each sync could not match to a character
+(`actorUnlinkedPaged`), for editors too, unlike the rest of `/admin`; a character picked there goes through `actorUpdate`.
+
 ## Map
 
 `/spexare/map` shows `spexareLocations`: the spexare the caller may read, at coordinates the server's

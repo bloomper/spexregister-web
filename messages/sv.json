@@ -66,6 +66,22 @@
       "skipped": "{count, plural, one {# ändring har hoppats över} other {# ändringar har hoppats över}}",
       "skippedText": "En ändring som misslyckas fem hämtningar i rad hoppas över, så att de som kommer efter inte fastnar. Kopian saknar den tills posten ändras igen i källan eller allt hämtas igen.",
       "skippedChange": "{change} av {kind}, överhoppad {at}"
+    },
+    "unlinkedActors": {
+      "heading": "Okopplade skådespelare",
+      "description": "Skådespelare vars roll är fritext och inte gick att koppla till en av spexets roller i Spexipedia. Välj rollen, eller låt fritexten stå kvar. Nya försök görs efter varje hämtning från Spexipedia som ändrat något.",
+      "show": "Visa okopplade skådespelare",
+      "role": "Roll i fritext",
+      "spexare": "Spexare",
+      "spex": "Spex",
+      "task": "Funktion",
+      "character": "Roll i Spexipedia",
+      "pick": "Välj roll",
+      "pickFor": "Välj roll för {role}",
+      "search": "Sök roll...",
+      "noCharacters": "Spexet har inga roller i Spexipedia",
+      "noMatch": "Ingen roll matchar",
+      "linked": "{role} kopplades till {character}"
     }
   },
   "Analytics": {

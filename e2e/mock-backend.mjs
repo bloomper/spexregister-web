@@ -389,6 +389,21 @@ const characterList = [
   { id: "char-2", name: "Bertha von Suttner", position: 2, retired: false, spexId: "1" },
   { id: "char-3", name: "Struken roll", position: 3, retired: true, spexId: "1" },
 ];
+// Two actors of Nobel whose roles match none of its characters
+const unlinkedSeed = [
+  { role: "Alfred", spexare: spexareList[0] },
+  { role: "Dynamitgubben", spexare: spexareList[1] },
+].map(({ role, spexare }, index) => ({
+  id: `unlinked-${index + 1}`,
+  role,
+  vocal: { id: "UNKNOWN" },
+  activityId: `unlinked-act-${index + 1}`,
+  taskActivityId: `unlinked-taskact-${index + 1}`,
+  spexare: { id: spexare.id, firstName: spexare.firstName, lastName: spexare.lastName },
+  spex: { id: "1", year: "2024", title: "Nobel" },
+  task: { id: "1", name: "Ensemblist" },
+}));
+let unlinkedList = structuredClone(unlinkedSeed);
 const taskCategoryList = [
   { id: "1", name: "Ensemble", actorPresent: true },
   { id: "2", name: "Kommitté", actorPresent: false },
@@ -565,6 +580,7 @@ function resetState() {
   newsList = structuredClone(newsSeed);
   taskList = structuredClone(taskSeed);
   tagList = structuredClone(tagSeed);
+  unlinkedList = structuredClone(unlinkedSeed);
   savedSearchList = [];
   userRoles = ["ADMIN"];
 }
@@ -793,6 +809,23 @@ const resolvers = {
     return { taskActivityCreate: taskActivity };
   },
   SpexCharacters: (v) => ({ spexCharacters: characterList.filter((c) => c.spexId === String(v?.spexId)) }),
+  UnlinkedActorsPaged: () => paged("actorUnlinkedPaged", unlinkedList),
+  ActorUpdate: (v) => {
+    const unlinked = unlinkedList.find((a) => a.id === String(v?.input?.id));
+    const character = characterList.find((c) => c.id === String(v?.characterId));
+    if (!unlinked || !character) {
+      return { actorUpdate: null };
+    }
+    removeById(unlinkedList, unlinked.id);
+    return {
+      actorUpdate: withAudit({
+        id: unlinked.id,
+        role: unlinked.role,
+        vocal: null,
+        character: { id: character.id, name: character.name },
+      }),
+    };
+  },
   ActorCreate: (v) => {
     const taskActivity = activityOf(v?.spexareId, v?.activityId)?.taskActivities.find(
       (ta) => ta.id === v?.taskActivityId

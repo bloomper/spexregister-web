@@ -136,6 +136,12 @@ export const Policies = {
       return requireAnyRole(["USER", "EDITOR", "ADMIN"]);
     },
   },
+  // The actors without a character, who are linked by changing the spexare
+  unlinkedActor: {
+    async requireRead(): Promise<AuthzResult> {
+      return requireAnyRole(["EDITOR", "ADMIN"]);
+    },
+  },
   user: {
     async requireRead(): Promise<AuthzResult> {
       return requireAnyRole(["ADMIN"]);

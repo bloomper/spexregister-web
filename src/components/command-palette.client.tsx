@@ -14,6 +14,7 @@ import {
   Plus,
   Settings,
   Tag,
+  Unlink,
   UserRound,
   Users,
 } from "lucide-react";
@@ -103,7 +104,15 @@ export function CommandPalette() {
     }
 
     if (canManage) {
-      navigationEntries.push({ id: "impex", label: t("Impex.heading"), href: "/impex/manage", icon: ListTodo });
+      navigationEntries.push(
+        {
+          id: "unlinked-actors",
+          label: t("Admin.unlinkedActors.heading"),
+          href: "/admin/maintenance/unlinked-actors",
+          icon: Unlink,
+        },
+        { id: "impex", label: t("Impex.heading"), href: "/impex/manage", icon: ListTodo }
+      );
     }
 
     const actionEntries: PaletteEntry[] = [];
