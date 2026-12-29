@@ -127,15 +127,20 @@ export function AppSidebar({ roles, spexare, accountUrl, ...props }: AppSidebarP
       });
     }
 
-    if (isCurrentUserAdmin) {
+    if (isCurrentUserAdminOrEditor) {
       mainItems.push({
         title: t("Admin.heading"),
         icon: Settings,
         isActive: pathname.startsWith("/admin"),
         items: [
-          { title: t("Admin.maintenance"), url: "/admin/maintenance" },
-          { title: t("Audit.title"), url: "/admin/change-log" },
-          { title: t("PermissionGrant.heading"), url: "/admin/permissions" },
+          ...(isCurrentUserAdmin ? [{ title: t("Admin.maintenance"), url: "/admin/maintenance" }] : []),
+          { title: t("Admin.unlinkedActors.heading"), url: "/admin/maintenance/unlinked-actors" },
+          ...(isCurrentUserAdmin
+            ? [
+                { title: t("Audit.title"), url: "/admin/change-log" },
+                { title: t("PermissionGrant.heading"), url: "/admin/permissions" },
+              ]
+            : []),
         ],
       });
     }

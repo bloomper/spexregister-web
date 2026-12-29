@@ -37,6 +37,12 @@ describe("Policies role matrix", () => {
     expect(await rolesFor(Policies.news.requireCreate)).toEqual(["EDITOR", "ADMIN"]);
   });
 
+  it("history and the unlinked actors: editors and administrators", async () => {
+    expect(await rolesFor(Policies.audit.requireRead)).toEqual(["EDITOR", "ADMIN"]);
+    requireAnyRole.mockClear();
+    expect(await rolesFor(Policies.unlinkedActor.requireRead)).toEqual(["EDITOR", "ADMIN"]);
+  });
+
   it("spexare: update allows plain users, delete is admin-only", async () => {
     expect(await rolesFor(Policies.spexare.requireUpdate)).toEqual(["USER", "EDITOR", "ADMIN"]);
     requireAnyRole.mockClear();

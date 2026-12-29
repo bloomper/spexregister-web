@@ -89,7 +89,7 @@ export async function getAllTagsAction() {
 }
 
 export async function getRevisionsAction(id: string) {
-  return withPolicyAction(Policies.tag.requireRead, async () => {
+  return withPolicyAction(Policies.audit.requireRead, async () => {
     return revisions(id);
   });
 }

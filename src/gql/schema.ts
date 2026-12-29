@@ -718,6 +718,19 @@ export type MaintenanceJobStatus = {
   schedule?: Maybe<Scalars['String']['output']>;
 };
 
+/** A published spexare, as Spexflix and Spexify credit them. */
+export type MediaSpexare = {
+  __typename?: 'MediaSpexare';
+  /** Given names (first and middle). */
+  firstName?: Maybe<Scalars['String']['output']>;
+  id: Scalars['ID']['output'];
+  /** Surname. */
+  lastName?: Maybe<Scalars['String']['output']>;
+  /** Given names and surname. */
+  name?: Maybe<Scalars['String']['output']>;
+  nickname?: Maybe<Scalars['String']['output']>;
+};
+
 export type MedlemskapMembership = {
   __typename?: 'MedlemskapMembership';
   id: Scalars['ID']['output'];
@@ -1302,7 +1315,7 @@ export type MutationUserSpexareRemoveArgs = {
   userId: Scalars['ID']['input'];
 };
 
-/** A news item for the start page. */
+/** A news item for the home page. */
 export type News = {
   __typename?: 'News';
   createdAt: Scalars['Instant']['output'];
@@ -1466,6 +1479,12 @@ export type Permissions = {
 export type Query = {
   __typename?: 'Query';
   /**
+   * ADMIN or EDITOR. The actors that could not be linked to a character after the latest sync: those with a free-text role
+   * that matches no character of the activity's spex, or of its parent for a revival, or more than one. Pick the
+   * character with actorUpdate, or leave the free text.
+   */
+  actorUnlinkedPaged?: Maybe<UnlinkedActorConnection>;
+  /**
    * ADMIN, EDITOR or USER. Only the sections selected are computed. Figures from the spexare count only those the caller
    * may see.
    */
@@ -1500,6 +1519,15 @@ export type Query = {
   /** ADMIN. The scheduled maintenance jobs, with their schedules and how their latest runs went. */
   maintenanceJobs: Array<MaintenanceJobStatus>;
   me?: Maybe<User>;
+  /** MEDIA. Published spexare among the ids, with their names. */
+  mediaSpexare: Array<MediaSpexare>;
+  /** MEDIA. Published spexare whose name or nickname contains every word, for picking credits. */
+  mediaSpexareSearch: Array<MediaSpexare>;
+  /**
+   * MEDIA. The spex (each a spex or a revival on its own) the spexare linked to the user has a spex activity in,
+   * published or not; empty when the user is unknown or not linked to a spexare. userId is the Keycloak subject.
+   */
+  mediaUserSpex: Array<Scalars['ID']['output']>;
   /** MEMBERSHIP. FGV memberships as Spexregister has them, oldest spexare first, for checking that the copy and Medlemskap agree. */
   medlemskapFgvMemberships: Array<MedlemskapMembership>;
   /** MEMBERSHIP. The spexare that has this email address on an address (case ignored), or null. Fails when several do, so that nobody is created twice. */
@@ -1523,13 +1551,13 @@ export type Query = {
   /** ADMIN. */
   permissionGrantPaged?: Maybe<PermissionGrantConnection>;
   /**
-   * ADMIN, EDITOR or USER who may read the entity. The revisions of the records of relatedType that belong to it, and of
-   * those that belong to them in turn, newest first; for example the activities of a spexare. Not for base data.
+   * Who may read revisions of the entity. The revisions of the records of relatedType that belong to it, and of those that
+   * belong to them in turn, newest first; for example the activities of a spexare. Not for base data.
    */
   relatedRevisions?: Maybe<Array<Maybe<Revision>>>;
   /** ADMIN. What restore would change, without changing anything. Not for base data. */
   restorePreview?: Maybe<RestorePreview>;
-  /** ADMIN, EDITOR or USER who may read the entity. One of its revisions, as revisions gives it. Not for base data. */
+  /** Who may read revisions. One of the entity's revisions, as revisions gives it. Not for base data. */
   revision?: Maybe<Revision>;
   /** ADMIN. Everyone who has made a revision in the feed, by name. */
   revisionAuthors: Array<Scalars['String']['output']>;
@@ -1541,7 +1569,10 @@ export type Query = {
    * changed nothing but base data are left out, and type may not be base data.
    */
   revisionFeedPaged?: Maybe<RevisionFeedConnection>;
-  /** ADMIN, EDITOR or USER who may read the entity. Its revisions, newest first. Not for base data (see AuditedType). */
+  /**
+   * ADMIN or EDITOR, or USER for their own spexare and what belongs to it. The entity's revisions, newest first. Not for
+   * base data (see AuditedType).
+   */
   revisions?: Maybe<Array<Maybe<Revision>>>;
   /** ADMIN, EDITOR or USER. One of the caller's saved searches. */
   savedSearch?: Maybe<SavedSearch>;
@@ -1630,6 +1661,25 @@ export type Query = {
    * spexare, those found in Keycloak first. A blank query gives the first users. At most 100.
    */
   userSearch: Array<User>;
+};
+
+
+/**
+ * Queries named *Paged return a Relay connection: page with first and after, or last and before. Their filter is an
+ * expression of criteria such as year:2024, title:*Ali* or parent!NULL combined with AND, OR and parentheses. The
+ * operators are : (equals), ! (not equals), >, < and ~ (SQL LIKE); an asterisk at the start or end of a value of : makes
+ * it ends with, starts with or contains, and NULL, TRUE and FALSE compare as such. Nested attributes such as details.title
+ * can be filtered on only where the type allows it. sort names attributes, ordered by direction.
+ *
+ * Lists only ever contain what the caller may read.
+ */
+export type QueryActorUnlinkedPagedArgs = {
+  after?: InputMaybe<Scalars['String']['input']>;
+  before?: InputMaybe<Scalars['String']['input']>;
+  direction?: InputMaybe<SortDirection>;
+  first?: InputMaybe<Scalars['Int']['input']>;
+  last?: InputMaybe<Scalars['Int']['input']>;
+  sort?: Array<InputMaybe<Scalars['String']['input']>>;
 };
 
 
@@ -1766,6 +1816,49 @@ export type QueryJobStatusArgs = {
  */
 export type QueryLanguageArgs = {
   isoCode: Scalars['Locale']['input'];
+};
+
+
+/**
+ * Queries named *Paged return a Relay connection: page with first and after, or last and before. Their filter is an
+ * expression of criteria such as year:2024, title:*Ali* or parent!NULL combined with AND, OR and parentheses. The
+ * operators are : (equals), ! (not equals), >, < and ~ (SQL LIKE); an asterisk at the start or end of a value of : makes
+ * it ends with, starts with or contains, and NULL, TRUE and FALSE compare as such. Nested attributes such as details.title
+ * can be filtered on only where the type allows it. sort names attributes, ordered by direction.
+ *
+ * Lists only ever contain what the caller may read.
+ */
+export type QueryMediaSpexareArgs = {
+  ids: Array<Scalars['ID']['input']>;
+};
+
+
+/**
+ * Queries named *Paged return a Relay connection: page with first and after, or last and before. Their filter is an
+ * expression of criteria such as year:2024, title:*Ali* or parent!NULL combined with AND, OR and parentheses. The
+ * operators are : (equals), ! (not equals), >, < and ~ (SQL LIKE); an asterisk at the start or end of a value of : makes
+ * it ends with, starts with or contains, and NULL, TRUE and FALSE compare as such. Nested attributes such as details.title
+ * can be filtered on only where the type allows it. sort names attributes, ordered by direction.
+ *
+ * Lists only ever contain what the caller may read.
+ */
+export type QueryMediaSpexareSearchArgs = {
+  first?: InputMaybe<Scalars['Int']['input']>;
+  q: Scalars['String']['input'];
+};
+
+
+/**
+ * Queries named *Paged return a Relay connection: page with first and after, or last and before. Their filter is an
+ * expression of criteria such as year:2024, title:*Ali* or parent!NULL combined with AND, OR and parentheses. The
+ * operators are : (equals), ! (not equals), >, < and ~ (SQL LIKE); an asterisk at the start or end of a value of : makes
+ * it ends with, starts with or contains, and NULL, TRUE and FALSE compare as such. Nested attributes such as details.title
+ * can be filtered on only where the type allows it. sort names attributes, ordered by direction.
+ *
+ * Lists only ever contain what the caller may read.
+ */
+export type QueryMediaUserSpexArgs = {
+  userId: Scalars['ID']['input'];
 };
 
 
@@ -3056,7 +3149,11 @@ export type SpexareWithFacetsConnection = {
 export type SpexipediaParticipant = {
   __typename?: 'SpexipediaParticipant';
   characterIds: Array<Scalars['ID']['output']>;
-  /** Null unless names were asked for. */
+  /** Given names (first and middle), null unless names were asked for. */
+  firstName?: Maybe<Scalars['String']['output']>;
+  /** Surname, null unless names were asked for. */
+  lastName?: Maybe<Scalars['String']['output']>;
+  /** Given names and surname, null unless names were asked for. */
   name?: Maybe<Scalars['String']['output']>;
   nickname?: Maybe<Scalars['String']['output']>;
   /** The spex or revival. */
@@ -3067,8 +3164,12 @@ export type SpexipediaParticipant = {
 
 export type SpexipediaSpexare = {
   __typename?: 'SpexipediaSpexare';
+  /** Given names (first and middle), null unless names were asked for. */
+  firstName?: Maybe<Scalars['String']['output']>;
   id: Scalars['ID']['output'];
-  /** Null unless names were asked for. */
+  /** Surname, null unless names were asked for. */
+  lastName?: Maybe<Scalars['String']['output']>;
+  /** Given names and surname, null unless names were asked for. */
   name?: Maybe<Scalars['String']['output']>;
   nickname?: Maybe<Scalars['String']['output']>;
 };
@@ -3333,6 +3434,34 @@ export enum TypeType {
 export type TypeValue = {
   typeId: Scalars['ID']['input'];
   value: Scalars['Boolean']['input'];
+};
+
+/** An actor without a character, with where it belongs. */
+export type UnlinkedActor = {
+  __typename?: 'UnlinkedActor';
+  activityId: Scalars['ID']['output'];
+  id: Scalars['ID']['output'];
+  /** The free-text role. */
+  role: Scalars['String']['output'];
+  /** The spex or revival the actor was in. */
+  spex: Spex;
+  spexare: Spexare;
+  task: Task;
+  taskActivityId: Scalars['ID']['output'];
+  vocal: Type;
+};
+
+export type UnlinkedActorConnection = {
+  __typename?: 'UnlinkedActorConnection';
+  edges: Array<Maybe<UnlinkedActorEdge>>;
+  pageInfo: PageInfo;
+  totalCount: Scalars['Int']['output'];
+};
+
+export type UnlinkedActorEdge = {
+  __typename?: 'UnlinkedActorEdge';
+  cursor: Scalars['String']['output'];
+  node: UnlinkedActor;
 };
 
 /**

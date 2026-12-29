@@ -47,7 +47,7 @@ const rowActions = async (page: Page, rowText: string, action: string) => {
 test("editing a tag from the manage table updates its row", async ({ page }) => {
   await page.goto("/tags/manage");
 
-  await rowActions(page, "Grundare", "Ändra");
+  await rowActions(page, "Grundare", "Redigera");
 
   const sheet = page.locator('[data-slot="sheet-content"]');
   await expect(sheet.getByRole("textbox")).toHaveValue("Grundare");

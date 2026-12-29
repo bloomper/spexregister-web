@@ -16,7 +16,7 @@ import { Page, PageHeader } from "@bloomper/fgv-web-ui/shell/page-header";
 
 /**
  * The user's own spexare: their spex career, their details to change, an export of their data and a request to be
- * removed. Users without a spexare are sent to the start page.
+ * removed. Users without a spexare are sent to the home page.
  */
 export default async function MyProfilePage() {
   const item = await getMine({ full: true });
@@ -51,6 +51,7 @@ export default async function MyProfilePage() {
       </div>
       <SpexareForm
         mode="page"
+        isMe
         item={item}
         types={types}
         countries={countries}

@@ -85,7 +85,7 @@ export async function importAction(type: ImpexType, file: File) {
 }
 
 export async function getRevisionsAction(id: string) {
-  return withPolicyAction(Policies.news.requireRead, async () => {
+  return withPolicyAction(Policies.audit.requireRead, async () => {
     return revisions(id);
   });
 }

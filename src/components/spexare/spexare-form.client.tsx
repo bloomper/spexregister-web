@@ -15,6 +15,7 @@ import { useReportEditQueueFormState } from "@/components/edit-queue/edit-queue-
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@bloomper/fgv-web-ui/ui/tabs";
 import { ScrollArea } from "@bloomper/fgv-web-ui/ui/scroll-area";
 import { SpexareGeneralFields } from "@/components/spexare/spexare-general-fields.client";
+import { OwnRecordProvider } from "@/components/audit/history-access.client";
 import { SpexareRelationTabs } from "@/components/spexare/spexare-relation-tabs.client";
 
 interface SpexareFormProps {
@@ -29,6 +30,8 @@ interface SpexareFormProps {
   onSuccess: (updated?: { id: string }) => void;
   onError?: () => void;
   mode?: "sheet" | "page";
+  /** Whether the spexare is the user's own, whose history they may read */
+  isMe?: boolean;
   embedded?: boolean;
 }
 
@@ -44,6 +47,7 @@ export function SpexareForm({
   onSuccess,
   onError,
   mode = "sheet",
+  isMe = false,
   embedded = false,
 }: SpexareFormProps) {
   const t = useTranslations();
@@ -187,16 +191,18 @@ export function SpexareForm({
             </TabsContent>
 
             {item && (
-              <SpexareRelationTabs
-                item={item}
-                types={types}
-                countries={countries}
-                tags={tags}
-                tasks={tasks}
-                taskCategories={taskCategories}
-                spex={spex}
-                spexCategories={spexCategories}
-              />
+              <OwnRecordProvider isMe={isMe}>
+                <SpexareRelationTabs
+                  item={item}
+                  types={types}
+                  countries={countries}
+                  tags={tags}
+                  tasks={tasks}
+                  taskCategories={taskCategories}
+                  spex={spex}
+                  spexCategories={spexCategories}
+                />
+              </OwnRecordProvider>
             )}
           </div>
         </ScrollArea>

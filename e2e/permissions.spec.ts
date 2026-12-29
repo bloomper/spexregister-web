@@ -135,9 +135,9 @@ test("an admin changes the permission and end date of a grant", async ({ page })
 
   const row = page.getByRole("row").filter({ hasText: "redaktor@example.com" }).first();
   await row.getByRole("button").last().click();
-  await page.getByRole("menuitem", { name: "Ändra" }).click();
+  await page.getByRole("menuitem", { name: "Redigera" }).click();
   const edit = page.locator('[data-slot="sheet-content"]');
-  await expect(edit.getByText("Ändra behörighet")).toBeVisible();
+  await expect(edit.getByText("Redigera behörighet")).toBeVisible();
   await expect(edit.getByText("Alla i Nobel (1996)")).toBeVisible();
 
   await edit.getByRole("combobox", { name: "Rättighet" }).click();

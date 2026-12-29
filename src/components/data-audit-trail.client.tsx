@@ -9,6 +9,7 @@ import { useTranslations } from "next-intl";
 import { formatDateTime } from "@/utils/utils";
 import { AuditDiff } from "@/components/audit/audit-diff.client";
 import { RestoreActions, RestoreDialog } from "@/components/audit/restore-dialog.client";
+import { useMayReadHistory } from "@/components/audit/history-access.client";
 import { useRoles } from "@/components/roles-provider.client";
 import { isAdmin } from "@/utils/auth";
 
@@ -64,9 +65,13 @@ interface AuditTrailProps {
 
 /**
  * A record's history, loaded when opened: each revision's changes, limited to `fields` when given, and for
- * administrators a way to restore one.
+ * administrators a way to restore one. Nothing for those who may not read it.
  */
-export function AuditTrail({ id, fetchAction, restoreActions, fields, onRestored }: AuditTrailProps) {
+export function AuditTrail(props: AuditTrailProps) {
+  return useMayReadHistory() ? <Trail {...props} /> : null;
+}
+
+function Trail({ id, fetchAction, restoreActions, fields, onRestored }: AuditTrailProps) {
   const t = useTranslations();
   const canRestore = isAdmin(useRoles());
   const [isOpen, setIsOpen] = useState(false);

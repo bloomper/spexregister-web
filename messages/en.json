@@ -66,6 +66,22 @@
       "skipped": "{count, plural, one {# change has been skipped} other {# changes have been skipped}}",
       "skippedText": "A change that fails five pulls in a row is skipped, so that the ones after it are not held up. The copy lacks it until the record is changed again in the source, or everything is pulled again.",
       "skippedChange": "{change} of {kind}, skipped {at}"
+    },
+    "unlinkedActors": {
+      "heading": "Unlinked actors",
+      "description": "Actors whose role is free text and could not be linked to one of the spex's characters in Spexipedia. Pick the character, or leave the free text. Linking is tried again after every pull from Spexipedia that changed something.",
+      "show": "Show unlinked actors",
+      "role": "Free-text role",
+      "spexare": "Spexare",
+      "spex": "Spex",
+      "task": "Task",
+      "character": "Character in Spexipedia",
+      "pick": "Pick character",
+      "pickFor": "Pick character for {role}",
+      "search": "Search characters...",
+      "noCharacters": "The spex has no characters in Spexipedia",
+      "noMatch": "No character matches",
+      "linked": "{role} was linked to {character}"
     }
   },
   "Analytics": {

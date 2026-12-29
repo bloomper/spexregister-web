@@ -23,7 +23,7 @@ export function authzFailureResponse(authz: AuthzFail): Response {
 }
 
 /**
- * Guards a route handler: a signed-out user is sent to the start page and a refused one gets the failure response.
+ * Guards a route handler: a signed-out user is sent to the home page and a refused one gets the failure response.
  */
 export function withPolicyRoute(policy: () => Promise<AuthzResult>, handler: AuthedRouteHandler): RouteHandler {
   return async (request, context) => {

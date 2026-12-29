@@ -26,6 +26,7 @@ const PAGES = [
   "/admin/change-log",
   "/admin/permissions",
   "/admin/maintenance",
+  "/admin/maintenance/unlinked-actors",
   "/impex/manage",
   "/about",
   "/support",

@@ -18,9 +18,10 @@ export const Policies = {
       return requireAnyRole(["USER", "EDITOR", "ADMIN"]);
     },
   },
+  // Reading a record's history; a user also reads that of their own spexare, which its actions check
   audit: {
     async requireRead(): Promise<AuthzResult> {
-      return requireAnyRole(["USER", "EDITOR", "ADMIN"]);
+      return requireAnyRole(["EDITOR", "ADMIN"]);
     },
     async requireRestore(): Promise<AuthzResult> {
       return requireAnyRole(["ADMIN"]);
@@ -133,6 +134,12 @@ export const Policies = {
   taskCategory: {
     async requireRead(): Promise<AuthzResult> {
       return requireAnyRole(["USER", "EDITOR", "ADMIN"]);
+    },
+  },
+  // The actors without a character, who are linked by changing the spexare
+  unlinkedActor: {
+    async requireRead(): Promise<AuthzResult> {
+      return requireAnyRole(["EDITOR", "ADMIN"]);
     },
   },
   user: {

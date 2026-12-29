@@ -13,7 +13,7 @@ import { redirect } from "next/navigation";
 import { Page } from "@bloomper/fgv-web-ui/shell/page-header";
 
 /**
- * The start page: the register's totals and highlights, and the latest news.
+ * The home page: the register's totals and highlights, and the latest news.
  */
 export default async function HomePage() {
   const { session } = await requireUser();

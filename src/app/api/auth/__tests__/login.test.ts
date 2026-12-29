@@ -85,7 +85,7 @@ describe("logging in", () => {
     expect(store.set).not.toHaveBeenCalled();
   });
 
-  it("goes quietly to the start page when a silent login finds no session", async () => {
+  it("goes quietly to the home page when a silent login finds no session", async () => {
     await expect(loginError(request("/api/auth/login-error?silent=1&error=login_required"))).rejects.toThrow(
       /^redirect:\/$/
     );
@@ -95,7 +95,7 @@ describe("logging in", () => {
     expect(console.warn).not.toHaveBeenCalled();
   });
 
-  it("goes to the start page but logs it when a silent login fails otherwise", async () => {
+  it("goes to the home page but logs it when a silent login fails otherwise", async () => {
     await expect(loginError(request("/api/auth/login-error?silent=1&error=server_error"))).rejects.toThrow(
       /^redirect:\/$/
     );

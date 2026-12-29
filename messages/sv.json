@@ -66,6 +66,22 @@
       "skipped": "{count, plural, one {# ändring har hoppats över} other {# ändringar har hoppats över}}",
       "skippedText": "En ändring som misslyckas fem hämtningar i rad hoppas över, så att de som kommer efter inte fastnar. Kopian saknar den tills posten ändras igen i källan eller allt hämtas igen.",
       "skippedChange": "{change} av {kind}, överhoppad {at}"
+    },
+    "unlinkedActors": {
+      "heading": "Okopplade skådespelare",
+      "description": "Skådespelare vars roll är fritext och inte gick att koppla till en av spexets roller i Spexipedia. Välj rollen, eller låt fritexten stå kvar. Nya försök görs efter varje hämtning från Spexipedia som ändrat något.",
+      "show": "Visa okopplade skådespelare",
+      "role": "Roll i fritext",
+      "spexare": "Spexare",
+      "spex": "Spex",
+      "task": "Funktion",
+      "character": "Roll i Spexipedia",
+      "pick": "Välj roll",
+      "pickFor": "Välj roll för {role}",
+      "search": "Sök roll...",
+      "noCharacters": "Spexet har inga roller i Spexipedia",
+      "noMatch": "Ingen roll matchar",
+      "linked": "{role} kopplades till {character}"
     }
   },
   "Analytics": {
@@ -255,7 +271,7 @@
     "deleting": "Raderar...",
     "details": "Detaljer",
     "dragAndDrop": "eller dra och släpp",
-    "edit": "Ändra",
+    "edit": "Redigera",
     "errorOccurred": "Fel inträffade",
     "failedToLoadData": "Kunde inte ladda data",
     "fieldInvalidRange": "Ogiltligt intervall",
@@ -463,7 +479,7 @@
   },
   "News": {
     "createHeading": "Skapa nyhet",
-    "editHeading": "Ändra nyhet",
+    "editHeading": "Redigera nyhet",
     "filterPlaceholder": "Filtrera på ämne...",
     "heading": "Nyheter",
     "published": "Publicerad?",
@@ -507,7 +523,7 @@
     "searchMinLength": "Skriv minst två tecken",
     "clearValidUntil": "Ta bort slutdatum",
     "clearChoice": "Rensa {field}",
-    "editHeading": "Ändra behörighet",
+    "editHeading": "Redigera behörighet",
     "permissions": {
       "READ": "Läsa",
       "WRITE": "Redigera",
@@ -550,7 +566,7 @@
   "Spex": {
     "Category": {
       "createHeading": "Skapa spexkategori",
-      "editHeading": "Ändra spexkategori",
+      "editHeading": "Redigera spexkategori",
       "filterPlaceholder": "Filtrera på namn och/eller första år...",
       "firstYear": "Första året",
       "firstYearPlaceholder": "Välj första året",
@@ -560,7 +576,7 @@
     },
     "category": "Kategori",
     "createHeading": "Skapa spex",
-    "editHeading": "Ändra spex",
+    "editHeading": "Redigera spex",
     "filterPlaceholder": "Filtrera på år och/eller titel...",
     "firstPossibleYear": "Första möjliga år",
     "heading": "Spex",
@@ -704,7 +720,7 @@
       "false": "Nej",
       "true": "Ja"
     },
-    "editHeading": "Ändra spexare",
+    "editHeading": "Redigera spexare",
     "filterPlaceholder": "Filtrera på förnamn, efternamn och/eller smeknamn...",
     "firstName": "Förnamn",
     "graduation": "Examen",
@@ -736,7 +752,7 @@
   },
   "Tag": {
     "createHeading": "Skapa tagg",
-    "editHeading": "Ändra tagg",
+    "editHeading": "Redigera tagg",
     "filterPlaceholder": "Filtrera på namn...",
     "heading": "Taggar",
     "name": "Namn"
@@ -745,14 +761,14 @@
     "Category": {
       "actorPresent": "Har roll/stämma?",
       "createHeading": "Skapa funktionskategori",
-      "editHeading": "Ändra funktionskategori",
+      "editHeading": "Redigera funktionskategori",
       "filterPlaceholder": "Filtrera på namn...",
       "heading": "Funktionskategorier",
       "name": "Namn"
     },
     "category": "Kategori",
     "createHeading": "Skapa funktion",
-    "editHeading": "Ändra funktion",
+    "editHeading": "Redigera funktion",
     "filterPlaceholder": "Filtrera på namn...",
     "heading": "Funktioner",
     "name": "Namn",
@@ -761,7 +777,7 @@
   },
   "User": {
     "authorities": "Rättigheter",
-    "editHeading": "Ändra användare",
+    "editHeading": "Redigera användare",
     "email": "E-postadress",
     "externalId": "Externt ID",
     "filterPlaceholder": "Filtrera på externt ID...",

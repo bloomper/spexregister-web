@@ -266,6 +266,7 @@ export function SpexareGrid({
         onClose={() => setEditId(null)}
         full={editFullItem}
         isLoading={isEditLoading}
+        isMe={currentSpexareId === editFullItem?.id}
         onSuccess={() => {
           setEditId(null);
           reset();

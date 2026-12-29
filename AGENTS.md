@@ -193,6 +193,10 @@ RESTORE | SYSTEM | MCP`), `operation` and a free-text `comment` on `revinfo`. Th
   Images themselves live in their own `image` table: an owner's `image` / `poster` / `logo` is a lazy
   `@AuditedBinary` association, and replacing an image creates a new row, so the change is still a
   binary change on the owner's own revision and a list page never loads the bytes.
+- **History is not for everyone who may read the record**, since it also holds what was removed: editors and
+  administrators read it, a user only their own spexare's, not their partner's. `AuditTrail` shows nothing and asks for
+  nothing otherwise; a view or form of a spexare tells it whose record it is with `OwnRecordProvider`
+  (`src/components/audit/history-access.client.tsx`), and `requireHistory` guards the server actions.
 - **Deep links**: `auditEntityHref` (`src/utils/audit.ts`) maps an audit target to
   `/<route>?open=<id>` plus `&tab=` for the spexare view. Pages read it with `useDeepLink` /
   `useDeepLinkItem` (`src/hooks/use-deep-link-item.client.ts`). Two things this depends on: every
@@ -310,6 +314,9 @@ one with `maintenanceJobRun`, which returns false when it is already running. Th
 (`MaintenanceJobTracker`), so it resets on restart, and the scheduled and the manual runs share it. Adding a job means a
 `MaintenanceJob` value on the server and an `Admin.jobs.<JOB>` title and description here. Revival, Spexflix and Spexify
 have the same query and mutation in their own `maintenance` packages.
+
+`/admin/maintenance/unlinked-actors` lists the actors the linking after each sync could not match to a character
+(`actorUnlinkedPaged`), for editors too, unlike the rest of `/admin`; a character picked there goes through `actorUpdate`.
 
 ## Map
 

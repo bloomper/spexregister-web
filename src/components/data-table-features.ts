@@ -29,8 +29,9 @@ export type DataTableMeta<TData> = {
 };
 
 declare module "@tanstack/react-table" {
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars, @typescript-eslint/no-empty-object-type
+  // eslint-disable-next-line @typescript-eslint/no-empty-object-type
   interface TableMeta<
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     in out TFeatures extends TableFeatures,
     in out TData extends RowData,
   > extends DataTableMeta<TData> {}
