@@ -27,7 +27,7 @@ test.describe("When the server refuses", () => {
     await mock.failNext("TagUpdate", "CONFLICT");
     await page.goto("/tags/manage");
 
-    await rowActions(page, "Grundare", "Ändra");
+    await rowActions(page, "Grundare", "Redigera");
     const sheet = page.locator('[data-slot="sheet-content"]');
 
     await sheet.getByRole("textbox").fill("Grundare och eldsjäl");

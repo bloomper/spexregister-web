@@ -8,7 +8,7 @@ import { normalizeTheme, returnPath, SSO_CHECKED_COOKIE } from "@/utils/auth";
 /**
  * Starts signing in with Keycloak, showing its pages in the user's language and theme. With `silent=1` it only asks
  * Keycloak whether the user is already logged in to another FGV application (`prompt=none`), and remembers for a
- * minute that it asked, so a visitor without a Keycloak session gets the start page instead of a redirect loop.
+ * minute that it asked, so a visitor without a Keycloak session gets the home page instead of a redirect loop.
  * Either way it comes back to `returnTo`, the page that was opened.
  */
 export const GET = async (req: NextRequest) => {

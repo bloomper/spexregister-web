@@ -12,9 +12,9 @@ async function openEditFromTable(page: Page, firstName: string) {
   await page.goto("/spexare/manage");
   const row = page.getByRole("row").filter({ hasText: firstName });
   await row.getByRole("button").last().click();
-  await page.getByRole("menuitem", { name: "Ändra" }).click();
+  await page.getByRole("menuitem", { name: "Redigera" }).click();
   const sheet = sheetOf(page);
-  await expect(sheet.getByText("Ändra spexare")).toBeVisible();
+  await expect(sheet.getByText("Redigera spexare")).toBeVisible();
   return sheet;
 }
 
@@ -22,9 +22,9 @@ async function openEditFromGrid(page: Page, name: string) {
   await page.goto("/spexare");
   const card = page.locator('[data-slot="card"]').filter({ hasText: name });
   await card.hover();
-  await card.getByRole("button", { name: "Ändra" }).click();
+  await card.getByRole("button", { name: "Redigera" }).click();
   const sheet = sheetOf(page);
-  await expect(sheet.getByText("Ändra spexare")).toBeVisible();
+  await expect(sheet.getByText("Redigera spexare")).toBeVisible();
   return sheet;
 }
 

@@ -5,7 +5,7 @@ import { requireUser } from "@/utils/auth.server";
 
 /**
  * For a signed-in user without any Spexregister role yet, such as one waiting for approval. Everyone else is sent to
- * the start page.
+ * the home page.
  */
 export default async function NoAccessPage() {
   const { session, roles } = await requireUser();

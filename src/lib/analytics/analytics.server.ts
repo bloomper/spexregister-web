@@ -117,7 +117,7 @@ export async function get(): Promise<Analytics | undefined> {
 }
 
 /**
- * The totals, participation by year and data quality issues only, for the start page.
+ * The totals, participation by year and data quality issues only, for the home page.
  */
 export async function getSummary(): Promise<Analytics | undefined> {
   const data = await runQuery(AnalyticsSummaryQuery, {}, context);
