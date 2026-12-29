@@ -95,7 +95,7 @@ test("an audit event links straight to the record it changed", async ({ page }) 
   await expect(page.locator('[data-slot="dialog-content"]').getByText("Ada Lovelace").first()).toBeVisible();
 });
 
-test("an editor sees a spexare's history", async ({ page }) => {
+test("an administrator sees a spexare's history", async ({ page }) => {
   await page.goto("/spexare?open=1&tab=general");
 
   await expect(page.locator('[data-slot="dialog-content"]').getByRole("button", { name: "Historik" })).toBeVisible();

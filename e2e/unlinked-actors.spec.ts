@@ -3,7 +3,7 @@ import { MOCK_PORT } from "./constants";
 
 test("an actor leaves the list when its character is picked", async ({ page }) => {
   await page.goto("/admin/maintenance");
-  await page.getByRole("link", { name: "Visa okopplade skådespelare" }).click();
+  await page.getByRole("button", { name: "Visa okopplade skådespelare" }).click();
 
   await expect(page.getByRole("heading", { name: "Okopplade skådespelare", level: 1 })).toBeVisible();
 
@@ -22,7 +22,7 @@ test("an actor leaves the list when its character is picked", async ({ page }) =
 test("an unlinked actor's row opens the spexare's activities", async ({ page }) => {
   await page.goto("/admin/maintenance/unlinked-actors");
 
-  await page.getByRole("row").filter({ hasText: "Alfred" }).getByRole("cell").first().click();
+  await page.getByRole("row").filter({ hasText: "Alfred" }).click();
 
   await expect(page).toHaveURL(/\/spexare\?open=1&tab=activities/);
 });
